@@ -1,10 +1,14 @@
 # CodeYears 应用图标 · 贡献格
 
-1.0.0 采用「贡献格」图标。三栋等距楼宇延续初代构图，底座用深浅不同的绿色地块呼应 GitHub 贡献图。压低底座下的阴影，收弱立面的细线，保留三段建筑高度的辨识度。
+1.0.1 保留「贡献格」的三栋等距楼宇和绿色地块，去掉外层浅色圆角底板、圆角裁剪和底座外的投影。三份 SVG 母版都使用透明背景。
 
-标准母版为 `codeyears-contribution-tiles.svg`。16 px 和 32 px 工具栏图标共用 `codeyears-contribution-tiles-toolbar.svg`，简化窗线和接触阴影。1.0.1 加深后方高楼的阴影面，提亮前方屋顶，将 16 px 楼群和底座的缩放系数从 1.10 调到 1.39，主体宽度由约 12 px 增至 15 px。32 px 也从这份母版导出，供高分辨率下的小图标使用。商店和安装包的 128 px 图标使用 `codeyears-contribution-tiles-store.svg`。在 96 px 的方形主体内将楼群和底座放大 24%，把立面线条调整为约 1 px，并压低阴影。画布每边有 16 px 透明留白。[Chrome 商店图标规格](https://developer.chrome.com/docs/webstore/images#icon)
+| 尺寸 | 母版 | 设计 |
+| --- | --- | --- |
+| 16、32 px | `codeyears-contribution-tiles-toolbar.svg` | 省略窗线，加深高楼阴影面，提亮前排屋顶。16 px 的主体宽度约 15 px。 |
+| 48、512 px | `codeyears-contribution-tiles.svg` | 保留窗线和楼脚阴影，沿用小图标的取景比例。 |
+| 128 px | `codeyears-contribution-tiles-store.svg` | 安装包和地图署名共用此图。主体位于居中的 96 × 96 px 区域内，四边至少留 16 px 透明区。 |
 
-在仓库根目录重新导出发版资产：
+在仓库根目录运行以下命令导出发行图标。128 px 版本的留白参照 [Chrome 商店图标规格](https://developer.chrome.com/docs/webstore/images#icon)。
 
 ```sh
 for size in 16 32; do

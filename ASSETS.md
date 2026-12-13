@@ -4,9 +4,9 @@
 
 ## 运行素材
 
-1.0.1 的黄铜罗盘由项目独立绘制，表针沿地图投影指北。仓库院落和图例共用[红漆信箱](docs/design/repository-mailbox/README.md)，原画由内置 imagegen 为本项目生成。
+1.0.1 的黄铜罗盘由项目独立绘制，两组表针共用道路的地面投影。仓库院落和图例共用[红漆信箱](docs/design/repository-mailbox/README.md)，原画由内置 imagegen 为本项目生成。
 
-- `public/icons/`：从项目原生 SVG 图标导出，母版及方法见 `docs/design/app-icon/v2/README.md`，随项目代码采用 MIT。
+- `public/icons/` 中的透明图标从项目原生 SVG 导出，随项目代码采用 MIT。参见[母版和导出方法](docs/design/app-icon/v2/README.md)。
 - `public/assets/city/`：保留的设计源素材，包含项目专用的 AI 生成透明建筑、植被、地面、奇观和城郊图片。源文件不再直接进入下一版发行包；代码的 MIT 声明不另行承诺这些位图的独立复用授权。
 - 城市高速路牌的[正式母版与制作说明](docs/design/city-wayposts/v2/README.md)记录了两色预烘焙流程和投影标定。外环组织广告牌复用[铜绿铸铁牌架原画与标定](docs/design/city-wayposts/organization-billboard/README.md)，各组织的图标来自当前主页。
 - `public/assets/city-runtime/`：由设计源素材及标定流程生成的 110 张运行 PNG，其中 108 张随 1.0.1 发行到 `assets/city/`。`scripts/city-preview-only.json` 列出的旧地面和森林只保留给开发预览。城郊地纹、山脊、雪山和草场的原画、来源与尺寸见[城郊素材记录](docs/design/city-outskirts/v3/SOURCES.md)。外环与出城公路使用[梁桥位图素材](docs/design/city-transport/v5/README.md)。

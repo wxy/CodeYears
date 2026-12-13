@@ -1,6 +1,6 @@
 {
   "cityCompass": {
-    "message": "Map compass. North is upper right and south is lower left."
+    "message": "Map compass. North is upper right, east is lower right, south is lower left and west is upper left."
   },
   "repositoryCreations": {
     "message": "Public repository creations"

@@ -1,6 +1,6 @@
 {
   "cityCompass": {
-    "message": "地图方向标。右上方为北，左下方为南。"
+    "message": "地图方向标。右上为北，右下为东，左下为南，左上为西。"
   },
   "repositoryCreations": {
     "message": "公开仓库创建记录"

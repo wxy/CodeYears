@@ -11,6 +11,7 @@ import { clearContributionCache, confirmViewer, sameContext, ViewerChangedError 
 import { loadContributionHistory } from "../platform/github/load-history";
 import { isoYearStart } from "../data/iso-week";
 import { loadRepositoryCreations, type RepositoryCreation } from "../data/repository-creations";
+import { CITY_GROUND_PROJECTION } from "../renderers/city-roads";
 import type { ContributionLandscape } from "../renderers/landscape";
 import type { DailyContribution } from "../data/types";
 
@@ -56,7 +57,7 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       #scene:focus-visible { outline:3px solid #268f80; outline-offset:-3px; border-radius:6px; }
       .compass { position:absolute; z-index:1; top:10px; left:10px; width:56px; height:56px; pointer-events:none; }
       .compass > svg { display:block; width:100%; height:100%; filter:drop-shadow(0 1px 2px #34251455); }
-      .compass text { font:bold 20px Georgia,serif; fill:#382d20; text-anchor:middle; dominant-baseline:central; }
+      .compass text { font:bold 18px Georgia,serif; fill:#382d20; text-anchor:middle; dominant-baseline:central; }
       .repository-sites { position:absolute; z-index:2; inset:0; overflow:hidden; pointer-events:none; }
       .repository-site { position:absolute; pointer-events:none; }
       .repository-site[data-open] { pointer-events:auto; }
@@ -137,17 +138,18 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
             <circle cx="60" cy="60" r="57" fill="url(#brass)" stroke="#63472b" stroke-width="2"/>
             <circle cx="60" cy="60" r="51" fill="url(#dial)" stroke="#344b46" stroke-width="4"/>
             <circle cx="60" cy="60" r="47" fill="none" stroke="#80572d" stroke-width="4" pathLength="48" stroke-dasharray=".24 .76"/>
-            <!-- 负 Z 轴投影向右上，只有表针随投影旋转。 -->
-            <g transform="rotate(63.435 60 60)">
-              <path d="M20 60 60 52 100 60 60 68Z" fill="#ae8247"/>
-              <path d="M20 60 60 52 100 60Z" fill="#ebcd8c"/>
-              <path d="M60 33 69 60 60 87 51 60Z" fill="#2f5953" stroke="#684626" stroke-width="2"/>
-              <path d="M60 33 69 60H51Z" fill="#a33522"/>
-              <path d="M60 33V60H51Z" fill="#ec6a3b"/>
-              <path d="M60 87V60H51Z" fill="#75a69a"/>
-              <circle cx="60" cy="60" r="7" fill="url(#brass)" stroke="#624023" stroke-width="2"/>
+            <!-- 两条轴在地面上垂直，投影后分别沿南北、东西直路。 -->
+            <g transform="matrix(${CITY_GROUND_PROJECTION.join(' ')} 60 60)" stroke-linejoin="round">
+              <path d="M-40 0 0 -10 40 0 0 10Z" fill="#a87536" stroke="#885b2a" stroke-width="2"/>
+              <path d="M-40 0 0 -10 40 0Z" fill="#e9c27a"/>
+              <path d="M0 -48 14 0 0 48 -14 0Z" fill="#2f5953" stroke="#684626" stroke-width="3"/>
+              <path d="M0 -48 14 0H-14Z" fill="#a33522"/>
+              <path d="M0 -48V0H-14Z" fill="#ec6a3b"/>
+              <path d="M0 48V0H-14Z" fill="#75a69a"/>
             </g>
+            <circle cx="60" cy="60" r="7" fill="url(#brass)" stroke="#624023" stroke-width="2"/>
             <text x="94" y="43">N</text><text x="26" y="77">S</text>
+            <text x="92" y="76">E</text><text x="28" y="44">W</text>
           </svg>
         </div>
         <div id="road-returns" hidden></div>

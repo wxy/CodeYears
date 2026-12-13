@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 160 160" role="img" aria-labelledby="t">
   <title id="t">CodeYears · Contribution tiles</title>
   <defs>
-    <linearGradient id="ground" x1="0" y1="0" x2="18%" y2="100%">
-      <stop stop-color="#f7faee" />
-      <stop offset="1" stop-color="#d9e8d2" />
-    </linearGradient>
     <linearGradient id="deck" x1="0" y1="0" x2="18%" y2="100%">
       <stop stop-color="#e5edcc" />
       <stop offset="1" stop-color="#a6c49b" />
@@ -17,15 +13,9 @@
       <stop stop-color="#8dab78" />
       <stop offset="1" stop-color="#5b7b58" />
     </linearGradient>
-    <filter id="ambient" x="-30%" y="-80%" width="160%" height="260%">
-      <feGaussianBlur stdDeviation="3.15" />
-    </filter>
     <filter id="contact" x="-30%" y="-60%" width="160%" height="230%">
       <feGaussianBlur stdDeviation="1.55" />
     </filter>
-    <clipPath id="edge">
-      <rect x="1" y="1" width="158" height="158" rx="35" />
-    </clipPath>
     <linearGradient id="roof0" x1="0" y1="0" x2="100%" y2="30%">
       <stop stop-color="#b9e7ad" />
       <stop offset="1" stop-color="#71ba82" />
@@ -63,9 +53,7 @@
       <stop offset="1" stop-color="#376d4b" />
     </linearGradient>
   </defs>
-  <g clip-path="url(#edge)">
-    <rect x="1" y="1" width="158" height="158" rx="35" fill="url(#ground)" stroke="#ffffea" stroke-width="1.35" stroke-opacity=".48" />
-    <ellipse cx="81" cy="123" rx="41" ry="7.5" fill="#25432e" opacity=".165" filter="url(#ambient)" />
+  <g transform="translate(80 80) scale(1.39) translate(-80 -80)">
     <polygon points="80.00,127.25 25.82,99.38 25.82,104.38 80.00,132.25" fill="url(#deck-front)" />
     <polygon points="134.18,99.38 80.00,127.25 80.00,132.25 134.18,104.38" fill="url(#deck-side)" />
     <polygon points="80.00,71.52 134.18,99.38 80.00,127.25 25.82,99.38" fill="url(#deck)" />

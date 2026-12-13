@@ -1,6 +1,8 @@
 export type RoadPoint=[number,number];
 export interface CityRoadRoute {id:string;points:readonly RoadPoint[];lanes:2|4|8;laneWidth?:number;lineCap?:CanvasLineCap;closed?:boolean;leftShoulder?:number;cornerRadius?:number;junctionCorners?:readonly RoadPoint[];lineDashPhase?:number}
 export interface CityRoadJunction {x:number;z:number;radius:number;roundabout?:boolean;signalized?:boolean}
+/** 画布与罗盘共用地面投影，四个系数依次为东（+X）和南（+Z）的屏幕向量。 */
+export const CITY_GROUND_PROJECTION = [.5, .25, -.5, .25] as const;
 export const CITY_LANE_WIDTH=.4;
 export const cityRoadWidth=(route:Pick<CityRoadRoute,'lanes'|'laneWidth'>)=>route.lanes*(route.laneWidth??CITY_LANE_WIDTH);
 export const isCityOuterRing=(route:CityRoadRoute)=>route.id==='ring'||route.id.startsWith('organic-ring-');
@@ -229,7 +231,7 @@ export function createCityRoadPainter(routes:readonly CityRoadRoute[],junctions:
   return context=>{
     context.save();
     // 用世界坐标实际宽度描边，再整体做固定2:1等轴测投影。
-    context.transform(.5,.25,-.5,.25,0,0);context.lineJoin='miter';context.miterLimit=3;context.setLineDash([]);context.lineDashOffset=0;
+    context.transform(...CITY_GROUND_PROJECTION,0,0);context.lineJoin='miter';context.miterLimit=3;context.setLineDash([]);context.lineDashOffset=0;
     // 所有路缘先画、所有路面随后覆盖交叉处，最后才提交标线。
     context.strokeStyle='#a7b0a1';for(const {path,width,cap}of surfaces){context.lineCap=cap;context.lineWidth=width+.12;context.stroke(path)}
     context.fillStyle='#a7b0a1';for(const {curb}of cornerFills)context.fill(curb);
