@@ -4,9 +4,9 @@
 
 沿用[现有 Chrome 商店条目](https://chromewebstore.google.com/detail/codeyears/mhbphbpbjbndjhodbdmijdopidhcibia)。由维护者在审阅后提交。本次没有上传、送审或更改商店配置。
 
-- 上传文件为 `codeyears-1.0.1-city.zip`，共 24,604,921 字节。`.zip.sha256` 文件仅用于校验。
-- SHA-256 为 `f4c0f0476184b9d7a9e71201dd8c20591f466e00a0dce78e566a9667f840dfd3`。
-- 名称、简短说明和 128 像素商店图标可沿用。以下两段可分别放在原[英文和简体中文详细说明](../city-1.0.0/store-listing.md)的开头。1.0.0 素材包中的全景图未展示这次新增的分区年份和信箱标记。本次未重拍商店宣传图。
+- 上传文件为 `codeyears-1.0.1-city.zip`，共 24,604,529 字节。`.zip.sha256` 文件仅用于校验。
+- SHA-256 为 `020a122fcede8aa565a28dba6f9396f9e1ef59f65f4aef26d2075027d31b20b4`。
+- 名称和简短说明可沿用。商店图标请使用本次的 [128 × 128 透明 PNG](../../../public/icons/codeyears-128.png)，与包内图标一致。以下两段可分别放在原[英文和简体中文详细说明](../city-1.0.0/store-listing.md)的开头。1.0.0 素材包中的全景图未展示本次的罗盘、透明图标、分区年份和信箱。本次未重拍商店宣传图。
 - 权限和自动运行域名未增加。合入后确认条目的隐私政策链接指向已更新的[隐私说明](../../../PRIVACY.md)，并核对后台有关本地账号标识的披露。
 
 ## English
@@ -16,7 +16,7 @@ What's new in CodeYears 1.0.1
 
 Explore long histories with fewer requests. Select six or more years for a full view with district dates. In smaller cities, the map can zoom in on the first few buildings. Red mailboxes mark public repositories. The legend pairs each daily count range with a building or landscape.
 
-A brass compass points north. Road signs have smoother edges at a distance and stay in view as you move between them with the keyboard. Narrow windows leave more room for the city, and miniature buildings overlap less.
+The compass lines up with the roads. The extension icon now has a transparent background. Road signs have smoother edges at a distance and stay in view as you move between them with the keyboard. Narrow windows leave more room for the city, and miniature buildings overlap less.
 
 Account changes and cache clearing are handled more reliably across tabs. Cancel also stops repository requests. When GitHub lists only some activities, the summary shows the number CodeYears could verify, such as “≥2 PRs”.
 
@@ -30,7 +30,7 @@ CodeYears 1.0.1 更新
 
 查看多年历史时，请求更少。选择六年或更长范围，城市会自动展示全景，并标出各区的年份。小城只有几栋楼时，镜头会主动拉近。民居前的红漆信箱标出公开仓库。图例逐行展示每日贡献数和对应的建筑或地块。
 
-地图换上黄铜罗盘，缩小后路牌的边缘更平滑。用键盘切换路牌时，地图会跟随焦点移动。窄窗为城市留出更多空间，微缩图中的楼顶也更少遮住相邻日期。
+黄铜罗盘的四个方位与出城直路对齐，缩小后路牌的边缘更平滑。扩展图标也换上了透明背景。用键盘切换路牌时，地图会跟随焦点移动。窄窗为城市留出更多空间，微缩图中的楼顶也更少遮住相邻日期。
 
 改进了账号切换和跨标签清除缓存的处理。取消读取也会停止仓库请求。当 GitHub 只列出部分活动时，摘要会用「≥2 个 PR」等形式标明已确认的数量。
 
