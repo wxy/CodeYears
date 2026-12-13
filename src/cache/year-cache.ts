@@ -33,9 +33,14 @@ function decode(raw: unknown, scope: YearCacheScope, now: Date): ContributionYea
   if (record.schemaVersion !== SCHEMA_VERSION || !savedScope || typeof savedScope !== "object" ||
       typeof savedScope.profileLogin !== "string" || savedScope.year !== scope.year ||
       !savedScope.viewer || typeof savedScope.viewer !== "object") return;
-  if (savedScope.viewer.kind !== "signed-out" &&
-      (savedScope.viewer.kind !== "authenticated" || typeof savedScope.viewer.id !== "string")) return;
-  if (yearCacheKey(savedScope) !== yearCacheKey(scope) || !value || typeof value !== "object" ||
+  if (savedScope.profileLogin.toLowerCase() !== scope.profileLogin.toLowerCase()) return;
+  // 同一账号改名后访问原用户名时，原先的本人视角已变成公开视角。
+  const viewer = savedScope.viewer;
+  if (scope.viewer.kind === "signed-out") {
+    if (viewer.kind !== "signed-out") return;
+  } else if (viewer.kind !== "authenticated" || viewer.id !== scope.viewer.id ||
+      typeof viewer.login !== "string" || viewer.login.toLowerCase() !== scope.viewer.login.toLowerCase()) return;
+  if (!value || typeof value !== "object" ||
       typeof value.profileLogin !== "string" || value.profileLogin.toLowerCase() !== scope.profileLogin.toLowerCase() ||
       value.year !== scope.year || value.parserVersion !== PARSER_VERSION || typeof value.fetchedAt !== "string" ||
       !Array.isArray(value.days) || value.days.length < 1 || value.days.length > 366) return;
