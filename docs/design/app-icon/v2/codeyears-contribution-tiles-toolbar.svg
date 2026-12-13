@@ -28,15 +28,15 @@
     </clipPath>
     <linearGradient id="roof0" x1="0" y1="0" x2="100%" y2="30%">
       <stop stop-color="#b9e7ad" />
-      <stop offset="1" stop-color="#71ba82" />
+      <stop offset="1" stop-color="#56ac81" />
     </linearGradient>
     <linearGradient id="left0" x1="0" y1="0" x2="18%" y2="100%">
-      <stop stop-color="#71ba82" />
-      <stop offset="1" stop-color="#307f62" />
+      <stop stop-color="#56ac81" />
+      <stop offset="1" stop-color="#1b6856" />
     </linearGradient>
     <linearGradient id="right0" x1="0" y1="0" x2="18%" y2="100%">
-      <stop stop-color="#307f62" />
-      <stop offset="1" stop-color="#205a43" />
+      <stop stop-color="#1b6856" />
+      <stop offset="1" stop-color="#143e38" />
     </linearGradient>
     <linearGradient id="roof1" x1="0" y1="0" x2="100%" y2="30%">
       <stop stop-color="#cdf0ae" />
@@ -51,11 +51,11 @@
       <stop offset="1" stop-color="#397150" />
     </linearGradient>
     <linearGradient id="roof2" x1="0" y1="0" x2="100%" y2="30%">
-      <stop stop-color="#c4e298" />
-      <stop offset="1" stop-color="#88ba6b" />
+      <stop stop-color="#e0f5a8" />
+      <stop offset="1" stop-color="#a7d275" />
     </linearGradient>
     <linearGradient id="left2" x1="0" y1="0" x2="18%" y2="100%">
-      <stop stop-color="#88ba6b" />
+      <stop stop-color="#a7d275" />
       <stop offset="1" stop-color="#4e9364" />
     </linearGradient>
     <linearGradient id="right2" x1="0" y1="0" x2="18%" y2="100%">

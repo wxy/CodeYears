@@ -13,6 +13,7 @@
   "主页或访问者身份已改变，请刷新页面后重新打开诊断。": "errContextChanged",
   "当前 GitHub 会话身份无法确认或已经改变；未使用旧缓存，请刷新页面后重试。": "errIdentityChanged",
   "缓存读取失败，本次改为联网获取。": "warnCacheRead",
+  "无法确认稳定的 GitHub 账号 ID，本次仅在线读取，不复用缓存。": "warnMissingActorId",
   "访问者身份未识别，本次不读取或写入缓存。": "warnIdentity",
   "已取得真实数据，但缓存写入失败；本次结果仅保留在页面中。": "warnCacheWrite",
   "身份未识别，无法选择要清除的缓存作用域。": "errClearIdentity",

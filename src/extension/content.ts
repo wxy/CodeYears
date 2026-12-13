@@ -5,7 +5,8 @@ import { createCityRoads } from './city-roads';
 import { readCityYears, writeCityYears } from './city-url';
 import { findProfileCard, readProfilePlaces } from '../data/profile-places';
 import { readPageContext } from "../platform/github/probe";
-import { isProfileOwner } from "../platform/github/types";
+import { yearCacheKey } from "../cache/year-cache";
+import { cacheViewer, isProfileOwner } from "../platform/github/types";
 import { clearContributionCache, confirmViewer, sameContext, ViewerChangedError } from "../platform/github/load-year";
 import { loadContributionHistory } from "../platform/github/load-history";
 import { isoYearStart } from "../data/iso-week";
@@ -18,6 +19,7 @@ export interface CityPanel {
   setLanguage(language: Language, preference: LanguagePreference): void;
   syncProfileCard(): void;
   syncYearUrl(): void;
+  invalidateCache(changes: Record<string, chrome.storage.StorageChange>): void;
   suspendPrivateView(): void;
   deactivate(): void;
   dispose(): void;
@@ -48,7 +50,7 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       button:where(:not(.city-road-sign)):active { transform:scale(.97); } button:focus-visible,select:focus-visible,summary:focus-visible { outline:2px solid #268f80; outline-offset:3px; }
       .summary,.note { color:var(--fgColor-muted,#59636e); font-size:12px; } .summary { margin:0; min-width:0; }
       #expanded-controls { padding:12px 16px; } #expanded-controls:empty { display:none; }
-      .status { position:absolute; z-index:2; top:12px; left:12px; right:12px; width:fit-content; max-width:calc(100% - 24px); display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--borderColor-default,#d1d9e0); border-radius:8px; background:color-mix(in srgb,var(--bgColor-default,#fff) 75%,transparent); box-shadow:0 2px 8px #0002; } output { white-space:pre-line; } output:empty { display:none; }
+      .status { position:absolute; z-index:2; top:12px; left:74px; right:12px; width:fit-content; max-width:calc(100% - 86px); display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--borderColor-default,#d1d9e0); border-radius:8px; background:color-mix(in srgb,var(--bgColor-default,#fff) 75%,transparent); box-shadow:0 2px 8px #0002; } output { white-space:pre-line; } output:empty { display:none; }
       .scene-wrap { position:relative; height:340px; min-height:260px; }
       #scene { position:relative; width:100%; height:100%; background:transparent; }
       #scene:focus-visible { outline:3px solid #268f80; outline-offset:-3px; border-radius:6px; }
@@ -60,6 +62,8 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       .repository-site { position:absolute; pointer-events:none; }
       .repository-site[data-open] { pointer-events:auto; }
       .repository-site button { position:relative; display:block; width:100%; height:100%; border:0; padding:0; background:transparent; pointer-events:none; }
+      .repository-site button::after { content:""; position:absolute; right:0; bottom:0; width:clamp(5px,32%,11px); height:clamp(4px,22%,8px); pointer-events:none; }
+      .repository-site[data-open] button { background:#ffdf8c44; outline:2px solid #ffe598; outline-offset:2px; }
       .repository-site button:active { transform:none; }
       .repository-house { position:absolute; pointer-events:auto; cursor:pointer; }
       .repository-site:focus-within,.repository-site:hover { z-index:1; }
@@ -80,7 +84,7 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       .view-tools button { display:grid; place-items:center; width:30px; height:30px; padding:6px; border:0; background:transparent; }
       .view-tools button:hover { background:color-mix(in srgb,var(--bgColor-muted,#f6f8fa) 70%,transparent); }
       .view-tools svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-      .city-road-links { position:absolute; z-index:1; inset:0; overflow:hidden; pointer-events:none; }
+      .city-road-links { position:absolute; z-index:1; inset:0; overflow:clip; pointer-events:none; }
       .city-road-surface,.city-road-sign { position:absolute; padding:0; border:0; border-radius:0; background:transparent; pointer-events:auto; cursor:pointer; user-select:none; -webkit-user-drag:none; }
       .city-road-sign { z-index:1; }
       .city-road-surface:hover { background:#f8e6a655; }
@@ -123,10 +127,10 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       <div class="scene-wrap"><div id="scene" tabindex="0" role="region" data-i18n-label="canvasKeyboardLabel"></div>
         <div class="compass" role="img" data-i18n-label="cityCompass" hidden>
           <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
-            <!-- Material Design Icons compass-rose, adapted with directional lettering. -->
-            <svg x="13" y="13" width="30" height="30" viewBox="0 0 24 24">
-              <path d="M15 9L12 0L9 9L0 12L9 15L12 24L15 15L24 12L15 9M4 12L10 10L11 12H4M12 20L10 14L12 13V20M12 4L14 10L12 11V4M14 14L13 12H20L14 14M8.7 17.3L5 19L6.7 15.3L8.3 15.8L8.7 17.3M17.3 15.3L19 19L15.3 17.3L15.8 15.7L17.3 15.3M6.7 8.7L5 5L8.7 6.7L8.2 8.2L6.7 8.7M15.3 6.7L19 5L17.3 8.7L15.7 8.2L15.3 6.7Z"/>
-            </svg>
+            <circle cx="28" cy="28" r="17" fill="#163d35" fill-opacity=".7" stroke="#f3ffed" stroke-width="1.2"/>
+            <path d="M12 28h5m22 0h5M28 39v4" stroke="#edf7ea" stroke-width="2"/>
+            <path d="M28 13 20 35 28 31Z" fill="#fffbe4"/>
+            <path d="M28 13 36 35 28 31Z" fill="#7de6bf"/>
             <text x="28" y="7">N</text><text x="28" y="49">S</text>
           </svg>
         </div>
@@ -140,8 +144,12 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       </div>
     </section><dialog closedby="any" data-i18n-label="expandedCity"></dialog>`;
   controls.innerHTML = `<style>${styles}
-    :host { display:block; width:100%; min-width:0; }
+    :host { display:block; width:100%; min-width:0; container-type:inline-size; }
     .bar { padding:0; gap:6px; }
+    @container (max-width:520px) {
+      .summary { order:1; flex-basis:100%; }
+      .summary:empty { display:none; }
+    }
     .year-range select { padding:4px 6px; }
   </style>
     <div class="bar">
@@ -259,6 +267,8 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
     places = next;
     organizationSources = sources;
   }
+  // 从读取前开始跟踪，覆盖缓存命中后、首帧尚未画完的间隙。
+  let watchedKeys: string[] = [];
   let reusable: { context: typeof context; range: string; expiresAt: number; status: () => string; summary: () => string } | undefined;
   let statusMessage = () => "", summaryMessage = () => "";
   const updateFeedback = () => { feedback.hidden = !status.textContent && cancel.hidden && retry.hidden; };
@@ -313,17 +323,22 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
     updateFeedback();
   };
   const setBusy = (work?: PanelWork) => {
-    if (work) hover.hide();
+    if (work) {
+      hover.hide();
+      retry.dataset.i18n = "retry";
+      retry.textContent = t("retry");
+    }
     busy = work;
     refresh.disabled = Boolean(work);
     startSelect.disabled = endSelect.disabled = work === "clearing";
-    clear.disabled = Boolean(work) || context.viewer.state === "unknown";
+    clear.disabled = Boolean(work) || !cacheViewer(context);
     updateControls();
   };
   const resetResult = () => {
     pendingMilestone = undefined;
     milestoneRequest?.abort();
     hover.clear();
+    watchedKeys = [];
     reusable = undefined;
     city?.dispose(); city = undefined; cityHost.replaceChildren();
     showZoom(1);
@@ -367,6 +382,7 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
     let pendingDays: readonly DailyContribution[] | undefined;
     let visibleDays: readonly DailyContribution[] = [];
     const oldestYearPrefix = String(oldestYear) + "-";
+    let allYearsRead = false;
     let waitingForJoiningDay = false, joinedOn: string | undefined;
     let towerUnavailable = false;
     let expiresAt = Infinity;
@@ -380,13 +396,14 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       city.setRoadControls(roads.controls(),roads.returnPost());
       city.setOrganizations(places.organizations);
       city.setTrafficConnections(places.connections);
-      showRepositoryCreations();
       fieldCreated = true;
       return city;
     };
     const warnings = new Set<string>();
+    let emptyCity = false;
     const completedStatus = () => {
       const messages = [...warnings].map(message => externalText(language, message));
+      if (emptyCity) messages.push(t("emptyCity"));
       if (waitingForJoiningDay) messages.push(t("checkingJoiningDay"));
       if (towerUnavailable) messages.push(t("milestoneRenderError"));
       return messages.join(" ");
@@ -395,16 +412,20 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       context = currentContext();
       roads.refresh(places.people);showIdentity();
       if (context.viewer.state === "unknown") warnings.add("访问者身份未识别，本次不读取或写入缓存。");
+      const viewer = cacheViewer(context);
+      if (viewer) watchedKeys = requestedYears.map(year => yearCacheKey({ viewer, profileLogin: context.profileLogin, year }));
+      else if (context.viewer.state === "known") warnings.add("无法确认稳定的 GitHub 账号 ID，本次仅在线读取，不复用缓存。");
       renderer = await import(/* @vite-ignore */ chrome.runtime.getURL("landscape.js")) as typeof import("../renderers/landscape");
       request.signal.throwIfAborted();
       if (!active || !host.isConnected) return;
       const field = mountEmptyField();
+      showRepositoryCreations();
       request.signal.addEventListener("abort", () => field.dispose(), { once: true });
       const paint = async () => {
         try {
           while (pendingDays && active && city === field && !request.signal.aborted) {
             const latest = pendingDays; pendingDays = undefined;
-            await field.updateDays(latest, joinedOn);
+            await field.updateDays(latest, joinedOn, allYearsRead && !waitingForJoiningDay);
           }
         } catch (error) {
           if (request.signal.aborted || city !== field) return;
@@ -448,18 +469,19 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       };
       await loadContributionHistory(context, requestedYears, forceRefresh, request.signal, currentContext, result => {
         if (request.signal.aborted) return;
-        if (result.warning) warnings.add(result.warning);
+        for (const message of result.warnings) warnings.add(message);
         expiresAt = Math.min(expiresAt, result.expiresAt);
+        allYearsRead = result.history.missingYears.length === 0;
         visibleDays = result.history.days.filter(day => firstDate <= day.date && day.date < endDate);
         setStatus(() => t("readingRange", [range]));
-        if (result.year === oldestYear) {
+        if (result.years.includes(oldestYear)) {
           const first = result.history.days.find(day => day.date.startsWith(oldestYearPrefix) && day.count > 0);
           if (first && firstDate <= first.date && first.date < endDate) {
             // 查明楼型后再将最早源年纳入绘制，其余已验证的年份可先入画。
             waitingForJoiningDay = true;
             pendingMilestone = () => { void includeJoiningYear(first.date); };
             pendingMilestone();
-            return;
+            if (result.years.length === 1) return;
           }
         }
         queuePaint();
@@ -470,12 +492,14 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       if (!active || !host.isConnected) return;
       if (!visibleDays.length) { setStatus(() => t("noDates")); return; }
       const total = visibleDays.reduce((sum, day) => sum + day.count, 0);
+      emptyCity = total === 0;
       setStatus(completedStatus);
       setSummary(() => t("contributionRange", [numberText(language, total), visibleDays[0].date, visibleDays.at(-1)!.date]));
-      if (context.viewer.state === "known") reusable = { context, range, expiresAt, status: statusMessage, summary: summaryMessage };
+      if (watchedKeys.length) reusable = { context, range, expiresAt, status: statusMessage, summary: summaryMessage };
     } catch (error) {
       if (!active || controller !== request) return;
       const cancelled = request.signal.aborted && !loadFailure;
+      cancelRepositoryRead();
       request.abort();
       resetResult();
       if (renderer && fieldCreated) mountEmptyField();
@@ -496,17 +520,21 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
   endSelect.onchange = () => changeRange(endSelect, startSelect);
   refresh.onclick = () => { void load(true); };
   retry.onclick = () => { void retryAction(); };
-  cancel.onclick = () => controller?.abort();
+  cancel.onclick = () => { cancelRepositoryRead(); controller?.abort(); };
   fitView.onclick = () => city?.resetView({top:feedback,bottom:tools});
   maxZoom.onclick = () => city?.zoomToMax();
   const clearYears = async () => {
     if (!active || busy) return;
     const request = new AbortController(); controller = request;
-    resetResult(); setBusy("clearing"); more.open = false; retry.hidden = true;
+    cancelRepositoryRead(); resetResult(); setBusy("clearing"); more.open = false; retry.hidden = true;
     setStatus(() => t("confirmingClear"));
     try {
       await clearContributionCache(context, request.signal, currentContext);
-      if (active && !request.signal.aborted) { retryAction = () => load(false); retry.hidden = false; setStatus(() => t("cacheClearedDetail")); }
+      if (active && !request.signal.aborted) {
+        retryAction = () => load(false);
+        retry.dataset.i18n = "reloadCity"; retry.textContent = t("reloadCity");
+        retry.hidden = false; setStatus(() => t("cacheClearedDetail"));
+      }
     } catch (error) {
       if (active && controller === request) { retryAction = clearYears; retry.hidden = false; setStatus(() => error instanceof Error ? externalText(language, error.message) : t("clearFailedDetail")); }
     } finally { if (controller === request) { controller = undefined; setBusy(); } }
@@ -557,6 +585,7 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       request.signal.throwIfAborted();
       if (!active || disposed || controller !== request) return;
       if (!sameContext(nextContext, currentContext())) { suspendForIdentity(true); return; }
+      if (cached !== reusable) { await load(false); return; }
       context = nextContext; roads.refresh(places.people); cityHost.hidden = false; field.setVisible(true, trafficSeed); showRepositoryCreations(); showIdentity(); setStatus(cached.status); setSummary(cached.summary);
       pendingMilestone?.();
     } catch (error) {
@@ -578,8 +607,14 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       syncProfileCard(true);
       await restoreOrLoad();
     },
+    invalidateCache(changes) {
+      if (!watchedKeys.some(key => changes[key] && changes[key].newValue === undefined)) return;
+      watchedKeys = [];
+      reusable = undefined;
+      if (!active) resetResult();
+    },
     suspendPrivateView() {
-      if (active && isProfileOwner(context) && (busy || reusable)) deactivate(false);
+      if (active && isProfileOwner(context) && (busy || summary.textContent)) deactivate(false);
     },
     deactivate,
     dispose() { if (disposed) return; deactivate(); resetResult(); hover.dispose(); roads.dispose(); disposed = true; document.removeEventListener("pointerdown", outsidePointer, true); document.removeEventListener("keydown", escapeMenu, true); shadow.replaceChildren(); controls.replaceChildren(); },

@@ -17,7 +17,7 @@ CALENDAR_ASSETS = {'cottage.webp', 'garden.webp', 'courtyard.webp', 'terrace.web
 NOTICES = {'LICENSE', 'THIRD_PARTY_NOTICES.md', 'ASSETS.md', 'PRIVACY.md'}
 SCOPE = ['https://github.com/*']
 ENTRY = [{'matches': SCOPE, 'js': ['entry.js'], 'run_at': 'document_idle'}]
-WAR = [{'resources': ['content.js', 'landscape.js', 'calendar.js', 'chunks/*.js', 'assets/city/*.png',
+WAR = [{'resources': ['content.js', 'landscape.js', 'calendar.js', 'assets/city/*.png',
                       'assets/calendar/*.webp'], 'matches': SCOPE}]
 
 
@@ -84,13 +84,17 @@ def verify(archive, build):
         sprites = read_json(ROOT / 'src/renderers/city-baked-catalog.json')
         runtime = ROOT / 'public/assets/city-runtime'
         require({p.name for p in runtime.glob('*.png')} == {sprite['file'] for sprite in sprites.values()}, 'baked catalog/image inventory mismatch')
-        for path in runtime.glob('*.png'):
-            name = 'assets/city/' + path.name
+        preview = set(read_json(ROOT / 'scripts/city-preview-only.json'))
+        require(preview <= sprites.keys(), 'preview asset missing from baked catalog')
+        for key, sprite in sprites.items():
+            if key in preview:
+                continue
+            name = 'assets/city/' + sprite['file']
             expected[name] = build / name
         require({p.name for p in (ROOT / 'public/assets/calendar').iterdir()} == CALENDAR_ASSETS,
                 'miniature calendar asset inventory mismatch')
         expected.update((f'assets/calendar/{name}', build / 'assets/calendar' / name) for name in CALENDAR_ASSETS)
-        for pattern in ('assets/popup-*.js', 'assets/shared-*.js', 'chunks/*.js'):
+        for pattern in ('assets/popup-*.js', 'assets/shared-*.js'):
             paths = list(build.glob(pattern))
             require(paths or pattern == 'assets/shared-*.js', f'build missing {pattern}')
             expected.update((p.relative_to(build).as_posix(), p) for p in paths)
@@ -128,7 +132,7 @@ def verify(archive, build):
                         'https://github.com/wxy/CodeYears',
                         'https://github.com/wxy/CodeYears/issues',
                         'https://chromewebstore.google.com/detail/hitable/gepfjnfkjimhdfemijfnnpefdpocldpc',
-                        'https://chromewebstore.google.com/detail/navigraph/jfjgdldpgmnhclffkkcnbhleijeopkhi',
+                        'https://chromewebstore.google.com/detail/browsechart-%E2%80%94-visualize-y/jfjgdldpgmnhclffkkcnbhleijeopkhi',
                         'https://chromewebstore.google.com/detail/silentfeed/pieiedlagbmcnooloibhigmidpakneca',
                         'https://chromewebstore.google.com/detail/ai-pulse/dpacojibmleehcmmkcabnbgeadofkkpe',
                     }:

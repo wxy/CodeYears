@@ -48,6 +48,7 @@ declare global {
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    if (mounted?.kind === 'city') mounted.invalidateCache(changes);
     if (changes[LANGUAGE_KEY]) updateLanguage(languagePreference(changes[LANGUAGE_KEY].newValue));
     const appearanceChange = changes[APPEARANCE_KEY];
     const visibilityChange = changes[CITY_VISIBILITY_KEY];
@@ -74,7 +75,7 @@ declare global {
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.innerHTML = `
       <style>
-        :host { display:block; width:100%; color:var(--fgColor-default,#1f2328); font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+        :host { display:block; width:100%; container-type:inline-size; color:var(--fgColor-default,#1f2328); font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
         * { box-sizing:border-box; } [hidden] { display:none!important; }
         .tabs { display:flex; align-items:stretch; gap:4px; border-bottom:1px solid var(--borderColor-default,#d1d9e0); }
         .tab { display:flex; align-items:center; gap:8px; min-width:0; padding:5px 7px; border:1px solid var(--borderColor-default,#d1d9e0); border-radius:8px 8px 0 0; position:relative; }
@@ -93,6 +94,13 @@ declare global {
         ::slotted(#codeyears-native-stat) { flex:1 1 180px; min-width:0; font-size:14px; }
         ::slotted(.js-contribution-settings-menu) { float:none!important; margin:0!important; }
         ::slotted([slot="city-controls"]) { display:block; width:100%; min-width:0; }
+        @container (max-width:520px) {
+          .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px 0; padding-bottom:6px; }
+          .tab { display:contents; }
+          .tab > button { grid-row:1; padding:7px 4px; border-radius:0; border-bottom:2px solid transparent; color:var(--fgColor-muted,#59636e); }
+          .tab > button[aria-pressed="true"] { color:var(--fgColor-default,#1f2328); border-color:var(--fgColor-accent,#0969da); }
+          .controls { grid-column:1/-1; grid-row:2; }
+        }
       </style>
       <div class="tabs" role="group">
         <div class="tab" data-active="false"><button id="tab-city" type="button" aria-pressed="false"></button><div id="city-controls" class="controls" hidden><slot name="city-controls"></slot></div></div>
@@ -273,6 +281,7 @@ declare global {
         } else if (active) panel?.syncYearUrl();
         else { roadArrivalPending = true; openRoadArrival(); }
       },
+      invalidateCache(changes: Record<string, chrome.storage.StorageChange>) { panel?.invalidateCache(changes); },
       deactivate: selectNative,
       visibility(hidden: boolean) {
         if(!hidden&&roadArrivalPending){roadArrivalPending=false;host.scrollIntoView({block:'nearest'});void selectCity();return}

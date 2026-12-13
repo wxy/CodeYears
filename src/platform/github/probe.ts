@@ -9,10 +9,16 @@ export function readPageContext(doc: Document, url: URL): GitHubPageContext {
 }
 
 function readViewer(doc: Document): GitHubPageContext["viewer"] {
-  const login = doc.querySelector<HTMLMetaElement>('meta[name="user-login"]')?.content.trim();
-  return login && /^[a-zA-Z0-9-]{1,39}$/.test(login)
-    ? { state: "known", identity: { kind: "authenticated", login } }
-    : doc.body?.classList.contains("logged-out")
+  const meta = (name: string) => doc.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content.trim();
+  const login = meta("user-login");
+  if (login && /^[a-zA-Z0-9-]{1,39}$/.test(login)) {
+    // actor 指当前会话。dimension-user_id 是被访问的主页，不能作为访问者 ID。
+    const actor = meta("octolytics-actor-login");
+    if (actor && actor.toLowerCase() !== login.toLowerCase()) return { state: "unknown" };
+    const id = meta("octolytics-actor-id");
+    return { state: "known", identity: { kind: "authenticated", login, id: id && /^[1-9]\d*$/.test(id) ? id : undefined } };
+  }
+  return doc.body?.classList.contains("logged-out")
       ? { state: "known", identity: { kind: "signed-out" } }
       : { state: "unknown" };
 }

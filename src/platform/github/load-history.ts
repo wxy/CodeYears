@@ -1,22 +1,18 @@
 import { assembleContributionHistory, type ContributionHistory } from "../../data/history";
 import type { ContributionYear } from "../../data/types";
-import { loadContributionYear } from "./load-year";
-import { yearCacheExpiresAt } from "../../cache/year-cache";
-import type { GitHubPageContext } from "./types";
+import { confirmViewer, ensureCurrent } from "./load-year";
+import { fetchContributionYear } from "./probe";
+import { readYearCaches, writeYearCache, yearCacheExpiresAt } from "../../cache/year-cache";
+import { cacheViewer, isProfileOwner, type GitHubPageContext } from "./types";
 
 export interface HistoryLoadProgress {
-  readonly year: number;
-  readonly source: "cache" | "network";
-  readonly warning: string;
+  readonly years: readonly number[];
+  readonly warnings: readonly string[];
   readonly history: ContributionHistory;
   readonly expiresAt: number;
 }
 
-/**
- * 显式调用后最多同时读取两个年度；身份确认、缓存和请求均复用年度路径。
- * 每个已验证年度同步报告冻结快照及来源/警告，不驱动播放。
- * 失败或取消直接拒绝，调用方可保留此前进度；本模块不另存数据。
- */
+/** 整批读取本地记录。本人历史按每批至多两个源年核对会话，公开日历仍随到随画。 */
 export async function loadContributionHistory(
   context: GitHubPageContext,
   expectedYears: readonly number[],
@@ -25,26 +21,61 @@ export async function loadContributionHistory(
   currentContext: () => GitHubPageContext,
   onProgress?: (progress: HistoryLoadProgress) => void,
 ): Promise<ContributionHistory> {
-  signal.throwIfAborted();
   const years = [...expectedYears].sort((a, b) => a - b);
   const records: ContributionYear[] = [];
-  // 同时在任何请求前由现有组装边界拒绝重复期望年度。
   let history = assembleContributionHistory(context.profileLogin, years, records);
+  const { profileLogin } = context;
+  const owner = isProfileOwner(context), viewer = cacheViewer(context);
   const stop = new AbortController(), pending = AbortSignal.any([signal, stop.signal]);
-  let next = 0;
-  const read = async () => {
-    while (next < years.length) {
-      pending.throwIfAborted();
-      const year = years[next++];
-      const result = await loadContributionYear(context, year, forceRefresh, pending, currentContext);
-      pending.throwIfAborted();
-      records.push(result.value);
-      history = assembleContributionHistory(context.profileLogin, years, records);
-      onProgress?.(Object.freeze({ year, source: result.source, warning: result.warning, history, expiresAt: yearCacheExpiresAt(result.value) }));
-      pending.throwIfAborted();
+  const warnings = new Set<string>();
+  const verify = async () => {
+    ensureCurrent(context, pending, currentContext);
+    if (owner) {
+      await confirmViewer(context, pending);
+      ensureCurrent(context, pending, currentContext);
     }
   };
-  try { await Promise.all([read(), read()]); }
-  catch (error) { stop.abort(); throw error; }
+  const publish = (batch: ContributionYear[]) => {
+    records.push(...batch);
+    history = assembleContributionHistory(profileLogin, years, records);
+    onProgress?.({ years: batch.map(value => value.year), warnings: [...warnings], history,
+      expiresAt: Math.min(...batch.map(yearCacheExpiresAt)) });
+  };
+
+  await verify();
+  if (viewer && !forceRefresh) {
+    let cached: ContributionYear[] = [];
+    try { cached = await readYearCaches(years.map(year => ({ viewer, profileLogin, year }))); }
+    catch { warnings.add("缓存读取失败，本次改为联网获取。"); }
+    if (cached.length) {
+      await verify();
+      publish(cached);
+    }
+  }
+
+  // 上一批结束时的身份核对也是下一批的起点。验证通过之前不写缓存、不发布快照。
+  const missing = history.missingYears;
+  let next = 0;
+  const read = async () => {
+    while (next < missing.length) {
+      ensureCurrent(context, pending, currentContext);
+      const batch = missing.slice(next, next + (owner ? 2 : 1));
+      next += batch.length;
+      const values = await Promise.all(batch.map(async year => (await fetchContributionYear(context, year, pending)).value));
+      await verify();
+      if (viewer) {
+        try {
+          await Promise.all(values.map(value => writeYearCache({ viewer, profileLogin, year: value.year }, value)));
+        } catch { warnings.add("已取得真实数据，但缓存写入失败；本次结果仅保留在页面中。"); }
+      }
+      ensureCurrent(context, pending, currentContext);
+      publish(values);
+    }
+  };
+  try {
+    if (owner) await read();
+    else await Promise.all([read(), read()]);
+  } catch (error) { stop.abort(); throw error; }
+  pending.throwIfAborted();
   return history;
 }

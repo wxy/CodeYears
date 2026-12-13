@@ -26,6 +26,15 @@
   "contributions": {
     "message": "贡献图"
   },
+  "reloadCity": {
+    "message": "重新加载城市"
+  },
+  "warnMissingActorId": {
+    "message": "无法确认稳定的 GitHub 账号 ID，本次仅在线读取，不复用缓存。"
+  },
+  "emptyCity": {
+    "message": "这段时间没有贡献建筑。"
+  },
   "retry": {
     "message": "重试"
   },
@@ -413,7 +422,7 @@
   "authorHitable": {
     "message": "浏览、筛选和导出表格数据。"
   },
-  "authorNavigraph": {
+  "authorBrowseChart": {
     "message": "查看并追溯浏览路径。"
   },
   "authorSilentfeed": {
@@ -441,7 +450,7 @@
     "message": "绿色返程牌通往你在当前标签页里刚刚来过的城市。"
   },
   "roadHelpOrganizations": {
-    "message": "外环广告牌上的组织来自这个主页的 Bio、资料栏和 Organizations 列表。同一组织只列一次。点广告牌可打开该组织的 GitHub 主页。"
+    "message": "外环广告牌取自主页的 Bio、资料栏和 Organizations 列表。按可用路段最多展示 16 个不同的组织。点广告牌可打开该组织的 GitHub 主页。"
   },
   "emptyExitLabel": {
     "message": "第 $1 个出口尚未连接，查看说明"

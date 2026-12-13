@@ -33,6 +33,10 @@ function paintShareCredit(context:CanvasRenderingContext2D,{x,y,width,height,log
   context.fillStyle=background;context.fill();
   context.shadowColor='transparent';context.lineWidth=1;context.strokeStyle='#e8e7c984';context.stroke();
   context.clip();
+  if(width===height){
+    if(icon)context.drawImage(icon,x,y,width,height);
+    context.restore();return;
+  }
   if(icon)context.drawImage(icon,x+12,y+(height-36)/2,36,36);
   context.textBaseline='middle';context.textAlign='left';
   context.fillStyle='#fff9ea';context.font='700 17px system-ui, sans-serif';
@@ -434,6 +438,16 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
         })),
       }));
     },
+    fitSparse(viewport){
+      const buildings=placed.filter(p=>p.item.parcel?.kind==='building');
+      if(!buildings.length||buildings.length>5)return;
+      const left=Math.min(...buildings.map(p=>p.left)),right=Math.max(...buildings.map(p=>p.left+p.width));
+      const top=Math.min(...buildings.map(p=>p.top)),bottom=Math.max(...buildings.map(p=>p.top+p.height));
+      // 给零星楼宇留出邻近街区，分散时不裁掉任何一栋。
+      const scale=Math.min(44,(viewport.width-48)/(right-left+6),(viewport.height-56)/(bottom-top+4));
+      if(scale<=(viewport.zoomBase??1)*fitScale(viewport))return;
+      return {zoom:scale/fitScale(viewport),panX:(minX+maxX-left-right)*scale/2,panY:(minY+maxY-top-bottom)*scale/2};
+    },
     fitOverview(viewport,topInset,bottomInset){
       const signs=boardOrder.flatMap(board=>board.bounds?[board.bounds]:[]);
       const villages=repositoryLandmarks.flatMap(site=>site.plots.map(plot=>({
@@ -552,7 +566,7 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
         if(paintGroundTiles){
           paintGroundTiles(land,{left,top,right,bottom},scale);
           // 在整个拼贴层上统一柔化远景，避免单块透明度叠加导致深浅接缝。
-          land.globalAlpha=Math.max(0,.48-scale/160);
+          land.globalAlpha=Math.max(0,.56-scale/140);
           land.fillStyle=groundColor;land.fillRect(left,top,viewport.width/scale,viewport.height/scale);
           land.globalAlpha=1;
         }else if(terrainPattern){
@@ -620,6 +634,24 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
         context.drawImage(source,x,y,w,h);context.restore();
       }
       while(boardIndex<boardOrder.length)paintBoard(boardOrder[boardIndex++]);
+      if(progressive&&layout.districts.length>5&&scale<9){
+        // 路面字缩小时只在每个五年分区的外沿标一次实际年份范围。
+        context.save();context.font='600 11px system-ui,sans-serif';context.textBaseline='middle';
+        let lastX=Infinity,lastY=-Infinity;
+        for(const start of [0,...layout.bandStarts]){
+          const first=layout.districts[start],end=layout.bandStarts.find(i=>i>start)??layout.districts.length;
+          const last=layout.districts[end-1],z=(first.z+last.z+7)/2;
+          const label=first===last?String(first.year):`${first.year}–${last.year}`;
+          const w=Math.ceil(context.measureText(label).width)+12;
+          const x=Math.round(sx(-z/2))-w-6,y=Math.round(sy(z/4))-8;
+          if(x<3||x+w>viewport.width||y<12||y>viewport.height-14||(lastX-x<w+4&&y-lastY<21))continue;
+          context.beginPath();context.roundRect(x,y-9,w,18,5);
+          context.fillStyle='#17392dd9';context.fill();
+          context.fillStyle='#fffce8';context.fillText(label,x+6,y);
+          lastX=x;lastY=y;
+        }
+        context.restore();
+      }
       if(shareCredit?.visible){
         paintShareCredit(context,shareCredit);
         // 把主画布已合成的牌面铺在组织图标上方，屏幕与保存用同一份像素。

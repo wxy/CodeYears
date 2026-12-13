@@ -26,6 +26,15 @@
   "contributions": {
     "message": "Contributions"
   },
+  "reloadCity": {
+    "message": "Reload city"
+  },
+  "warnMissingActorId": {
+    "message": "GitHub account ID unavailable. This view uses live data only."
+  },
+  "emptyCity": {
+    "message": "No contribution buildings in this period."
+  },
   "retry": {
     "message": "Retry"
   },
@@ -413,7 +422,7 @@
   "authorHitable": {
     "message": "Explore, filter and export tabular data."
   },
-  "authorNavigraph": {
+  "authorBrowseChart": {
     "message": "See and retrace your browsing paths."
   },
   "authorSilentfeed": {
@@ -441,7 +450,7 @@
     "message": "A green return sign takes you back to the city you just visited in this tab."
   },
   "roadHelpOrganizations": {
-    "message": "Billboards along the ring road show organizations from this profile’s bio, profile details, and Organizations list. Each organization appears once. Select a billboard to open its GitHub profile."
+    "message": "Billboards use organizations from the profile’s Bio, details and Organizations list. Up to 16 appear where the ring road has room. Select a sign to open the organization on GitHub."
   },
   "emptyExitLabel": {
     "message": "Exit $1 has no destination. Show how exits work"

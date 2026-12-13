@@ -1,10 +1,10 @@
 import { browserCalendarDate } from "../data/calendar-date";
 import { PARSER_VERSION } from "../data/parse-year";
 import type { ContributionYear } from "../data/types";
-import type { ViewerIdentity, YearCacheRecord, YearCacheScope } from "./types";
+import type { CacheViewer, YearCacheRecord, YearCacheScope } from "./types";
 
-// v1 的已登录访问者可能缓存了同事可见的私有贡献；新的公开视角不得复用。
-const SCHEMA_VERSION = 2;
+// v1/v2 仅按用户名区分登录账号，旧记录只能清除，不能迁移为已确认的身份。
+const SCHEMA_VERSION = 3;
 const DAY_MS = 86_400_000;
 
 /** 同一份已校验年度数据的磁盘缓存与页内画面共用到期时间。 */
@@ -14,13 +14,14 @@ export function yearCacheExpiresAt(value: ContributionYear): number {
   return Math.min(fetchedAt.getTime() + 3_600_000, new Date(fetchedAt.getFullYear(), fetchedAt.getMonth(), fetchedAt.getDate() + 1).getTime());
 }
 
-function profilePrefix(viewer: ViewerIdentity, profileLogin: string, version = SCHEMA_VERSION): string {
-  const identity = viewer.kind === "authenticated" ? `user:${viewer.login.toLowerCase()}` : "signed-out";
+function profilePrefix(viewer: CacheViewer, profileLogin: string, version: number): string {
+  const identity = viewer.kind === "signed-out" ? "signed-out" :
+    version === SCHEMA_VERSION ? `id:${viewer.id}` : `user:${viewer.login.toLowerCase()}`;
   return `codeyears:year:${version}:${identity}:${profileLogin.toLowerCase()}:`;
 }
 
-function key(scope: YearCacheScope): string {
-  return `${profilePrefix(scope.viewer, scope.profileLogin)}${scope.year}`;
+export function yearCacheKey(scope: YearCacheScope): string {
+  return `${profilePrefix(scope.viewer, scope.profileLogin, SCHEMA_VERSION)}${scope.year}`;
 }
 
 /** 持久化数据只在读取边界校验；缺失、旧版本、损坏或过期均视为未命中。 */
@@ -33,8 +34,8 @@ function decode(raw: unknown, scope: YearCacheScope, now: Date): ContributionYea
       typeof savedScope.profileLogin !== "string" || savedScope.year !== scope.year ||
       !savedScope.viewer || typeof savedScope.viewer !== "object") return;
   if (savedScope.viewer.kind !== "signed-out" &&
-      (savedScope.viewer.kind !== "authenticated" || typeof savedScope.viewer.login !== "string")) return;
-  if (key(savedScope) !== key(scope) || !value || typeof value !== "object" ||
+      (savedScope.viewer.kind !== "authenticated" || typeof savedScope.viewer.id !== "string")) return;
+  if (yearCacheKey(savedScope) !== yearCacheKey(scope) || !value || typeof value !== "object" ||
       typeof value.profileLogin !== "string" || value.profileLogin.toLowerCase() !== scope.profileLogin.toLowerCase() ||
       value.year !== scope.year || value.parserVersion !== PARSER_VERSION || typeof value.fetchedAt !== "string" ||
       !Array.isArray(value.days) || value.days.length < 1 || value.days.length > 366) return;
@@ -55,20 +56,19 @@ function decode(raw: unknown, scope: YearCacheScope, now: Date): ContributionYea
   return value;
 }
 
-export async function readYearCache(scope: YearCacheScope): Promise<ContributionYear | undefined> {
-  const name = key(scope);
-  const stored = await chrome.storage.local.get(name);
-  return decode(stored[name], scope, new Date());
+export async function readYearCaches(scopes: readonly YearCacheScope[]): Promise<ContributionYear[]> {
+  const stored = await chrome.storage.local.get(scopes.map(yearCacheKey));
+  const now = new Date();
+  return scopes.flatMap(scope => decode(stored[yearCacheKey(scope)], scope, now) ?? []);
 }
 
 export async function writeYearCache(scope: YearCacheScope, value: ContributionYear): Promise<void> {
   const record: YearCacheRecord = { schemaVersion: SCHEMA_VERSION, scope, value };
-  await chrome.storage.local.set({ [key(scope)]: record });
+  await chrome.storage.local.set({ [yearCacheKey(scope)]: record });
 }
 
-export async function clearProfileCache(viewer: ViewerIdentity, profileLogin: string): Promise<void> {
-  const prefixes = [profilePrefix(viewer, profileLogin), profilePrefix(viewer, profileLogin, 1)];
-  const stored = await chrome.storage.local.get(null);
-  const names = Object.keys(stored).filter(name => prefixes.some(prefix => name.startsWith(prefix)));
+export async function clearProfileCache(viewer: CacheViewer, profileLogin: string): Promise<void> {
+  const prefixes = [1, 2, SCHEMA_VERSION].map(version => profilePrefix(viewer, profileLogin, version));
+  const names = (await chrome.storage.local.getKeys()).filter(name => prefixes.some(prefix => name.startsWith(prefix)));
   if (names.length) await chrome.storage.local.remove(names);
 }
