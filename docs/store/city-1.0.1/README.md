@@ -4,8 +4,8 @@
 
 沿用[现有 Chrome 商店条目](https://chromewebstore.google.com/detail/codeyears/mhbphbpbjbndjhodbdmijdopidhcibia)。由维护者在审阅后提交。本次没有上传、送审或更改商店配置。
 
-- 上传文件为 `codeyears-1.0.1-city.zip`，共 24,606,585 字节。`.zip.sha256` 文件仅用于校验。
-- SHA-256 为 `f9a47db12ba98c21833abcfe716290ccde4d9c2150fb497aecb2643ee78b2515`。
+- 上传文件为 `codeyears-1.0.1-city.zip`，共 24,606,509 字节。`.zip.sha256` 文件仅用于校验。
+- SHA-256 为 `fc57bff525cca5249b873e0438e45a7461a53e9e60d4cca2cb7cc7fdc678c9d5`。
 - 名称和简短说明可沿用。商店图标请使用本次的 [128 × 128 透明 PNG](../../../public/icons/codeyears-128.png)，与包内图标一致。以下两段可分别放在原[英文和简体中文详细说明](../city-1.0.0/store-listing.md)的开头。1.0.0 素材包中的全景图未展示本次的罗盘、透明图标、分区年份和信箱。本次未重拍商店宣传图。
 - 权限和自动运行域名未增加。合入后确认条目的隐私政策链接指向已更新的[隐私说明](../../../PRIVACY.md)，核对后台对本地账号标识的披露，包括用户手动输入的主页用户名及其用途。
 
@@ -18,7 +18,7 @@ Change the City tab, graph style and language from any page. Save your GitHub us
 
 Explore long histories with fewer requests. Select six or more years for a full view with district dates. In smaller cities, the map can zoom in on the first few buildings. Red mailboxes mark public repositories. The legend pairs each daily count range with a building or landscape.
 
-The smaller compass has a translucent dial and white needles aligned with the roads. It hides with the map credit after five seconds of inactivity. The extension icon now has a transparent background. Road signs have smoother edges at a distance and stay in view as you move between them with the keyboard. Narrow windows leave more room for the city, and miniature buildings overlap less.
+The smaller white compass has a transparent face and points along the roads. It hides with the map credit after five seconds of inactivity. The extension icon now has a transparent background. Road signs have smoother edges at a distance and stay in view as you move between them with the keyboard. Narrow windows leave more room for the city, and miniature buildings overlap less.
 
 Account changes and cache clearing are handled more reliably across tabs. Cancel also stops repository requests. When GitHub lists only some activities, the summary shows the number CodeYears could verify, such as “≥2 PRs”.
 
@@ -34,7 +34,7 @@ CodeYears 1.0.1 更新
 
 查看多年历史时，请求更少。选择六年或更长范围，城市会自动展示全景，并标出各区的年份。小城只有几栋楼时，镜头会主动拉近。民居前的红漆信箱标出公开仓库。图例逐行展示每日贡献数和对应的建筑或地块。
 
-罗盘缩小，半透明盘面上的白色指针与出城直路对齐。停止操作 5 秒后，罗盘与左下角署名一起收起。缩小地图时，路牌边缘更平滑。扩展图标也换上了透明背景。用键盘切换路牌时，地图会跟随焦点移动。窄窗为城市留出更多空间，微缩图中的楼顶也更少遮住相邻日期。
+罗盘改用纯白细线，盘面完全透明，实心北针与出城直路对齐。停止操作 5 秒后，罗盘与左下角署名一起收起。缩小地图时，路牌边缘更平滑。扩展图标也换上了透明背景。用键盘切换路牌时，地图会跟随焦点移动。窄窗为城市留出更多空间，微缩图中的楼顶也更少遮住相邻日期。
 
 改进了账号切换和跨标签清除缓存的处理。取消读取也会停止仓库请求。当 GitHub 只列出部分活动时，摘要会用「≥2 个 PR」等形式标明已确认的数量。
 
