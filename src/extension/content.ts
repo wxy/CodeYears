@@ -58,7 +58,6 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       .compass { position:absolute; z-index:1; top:10px; left:10px; width:var(--compass-width); pointer-events:none; opacity:0; transition:opacity 140ms ease-out; }
       #scene:has(.city-map-credit[data-visible]) + .compass { opacity:1; }
       .compass > svg { display:block; width:100%; }
-      .compass text { font:bold 21px Arial,sans-serif; fill:#fff; text-anchor:middle; dominant-baseline:central; }
       .repository-sites { position:absolute; z-index:2; inset:0; overflow:hidden; pointer-events:none; }
       .repository-site { position:absolute; pointer-events:none; }
       .repository-site[data-open] { pointer-events:auto; }
@@ -126,14 +125,13 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       <div id="expanded-controls"></div>
       <div class="scene-wrap"><div id="scene" tabindex="0" role="region" data-i18n-label="canvasKeyboardLabel"></div>
         <div class="compass" role="img" data-i18n-label="cityCompass" hidden>
-          <svg viewBox="0 0 120 68" aria-hidden="true" focusable="false">
-            <g transform="matrix(${CITY_GROUND_PROJECTION.join(' ')} 60 34)" stroke="#fff" fill="none">
-              <circle r="50" vector-effect="non-scaling-stroke"/>
-              <path d="M-36 0H36M0 0V36" vector-effect="non-scaling-stroke"/>
-              <path d="M0 -40 14 8 0 0 -14 8Z" fill="#fff" stroke="none"/>
+          <svg viewBox="0 0 112 70" aria-hidden="true" focusable="false" fill="#fff">
+            <g transform="matrix(${CITY_GROUND_PROJECTION.join(' ')} 50 40)">
+              <path d="M16 -60A62 62 0 0 1 60 -16M60 16A62 62 0 0 1 16 60M-16 60A62 62 0 0 1 -60 16M-60 -16A62 62 0 0 1 -16 -60" fill="none" stroke="#fff" stroke-width="4"/>
+              <path d="M0 -78 15 -15 61 0 15 15 0 61 -15 15 -61 0 -15 -15Z" fill="none" stroke="#fff" stroke-width="4"/>
+              <path d="M0 -80 19 -16 0 0ZM62 0 14 15 0 0ZM0 65 -15 15 0 0ZM-62 0 -15 -15 0 0Z"/>
             </g>
-            <text x="104" y="12">N</text><text x="16" y="56">S</text>
-            <text x="104" y="56">E</text><text x="16" y="12">W</text>
+            <path d="M94 22V4h4l8 11V4h4v18h-4l-8-11v11Z"/>
           </svg>
         </div>
         <div id="road-returns" hidden></div>
