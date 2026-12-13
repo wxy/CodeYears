@@ -1,5 +1,7 @@
 # CodeYears 隐私说明
 
+[English privacy policy](#codeyears-privacy-policy)
+
 更新于 2026-12-13。本说明适用于随附此文件的扩展构建。
 
 CodeYears 在 GitHub 个人页把每日贡献绘成城市。扩展免费，无需 GitHub Token、独立账号或后台服务。
@@ -9,6 +11,10 @@ CodeYears 在 GitHub 个人页把每日贡献绘成城市。扩展免费，无�
 你可以在弹窗的「我的 GitHub 主页」中填写用户名。扩展只把它保存在当前浏览器的本地扩展存储里。保存时只检查格式，不会查询 GitHub 或上传用户名。点击「打开主页」后，浏览器才会在新标签页访问填写的 GitHub 主页。
 
 这个用户名仅用于生成链接。扩展不会用它判断登录身份或选择贡献缓存。点击「编辑」可以修改用户名或移除快捷方式。清除年度贡献缓存会保留快捷方式，卸载扩展会删除它。
+
+## 更新提醒
+
+升级后，扩展在本机记录待查看的版本号，在工具栏图标上显示金色圆点。确认看过后删除这个版本号。说明和图标都随扩展提供，显示提醒无需联网。点击设置底部的版本号可再次查看。
 
 ## 什么时候读取数据
 
@@ -46,8 +52,46 @@ CodeYears 在 GitHub 个人页把每日贡献绘成城市。扩展免费，无�
 
 ## 权限与图片
 
-- `storage` 用于本地年度贡献缓存、界面语言、城市页签显隐、贡献图样式和可选的主页快捷方式。
+- `storage` 用于本地年度贡献缓存、界面语言、城市页签显隐、贡献图样式、可选的主页快捷方式和待查看的版本号。
 - `activeTab` 和 `scripting` 用于从工具栏快捷打开当前标签的扩展入口。自动入口仅声明 `https://github.com/*`。
 - 脚本及城市素材随包提供。原生右键菜单可以保存或复制画布，图片可能反映你本人可见的贡献。若浏览器限制将某个跨域组织头像导出，保存的城市图片在对应牌面使用组织账号缩写。扩展不自动上传图片。
 
 如需报告问题，可通过 [GitHub 联系维护者](https://github.com/wxy/CodeYears/issues)。请勿在公开问题中粘贴私有活动、凭据或完整缓存。
+
+---
+
+# CodeYears privacy policy
+
+Updated December 13, 2026. This policy covers the accompanying extension. CodeYears turns GitHub contributions into a city. It has no separate account, backend, analytics or advertising. It does not ask for a GitHub token, email address or password.
+
+## Toolbar and local preferences
+
+You can save a GitHub username under **My GitHub profile**. CodeYears checks the format locally. Clicking **Open profile** opens that GitHub URL in a new tab. The shortcut has no role in identifying a visitor or choosing a cache. Use **Edit** to change or remove it. Clearing yearly contributions leaves the shortcut in place.
+
+Display and language settings stay on this device. After an upgrade, CodeYears saves the version number locally to show a gold dot until you acknowledge the update. Acknowledging it deletes the number. The icon and notes come from the extension package. Viewing them requires no network request. Click the version in settings to read them again.
+
+## Data read from GitHub
+
+The extension runs automatically only on github.com. The profile starts with the GitHub contribution graph by default. Miniature city uses the dates and display levels already on the page to choose buildings. GitHub supplies the tooltips. This view does not request activity history or cache the calendar.
+
+Opening City from a tab, toolbar action or city link loads contribution history. On your own profile, CodeYears verifies your GitHub session and uses it to read the calendar and activity GitHub makes available to you. These may include private counts. GitHub controls organization access and single sign-on. On other profiles and in signed-out or unidentified sessions, requests for years and activities omit credentials. Public views can include anonymous private counts the profile owner shares.
+
+The initial range covers up to three recent years. Complete weeks can include dates from adjacent years. Inspecting buildings requests available daily activity to show repository names and counts of commits, pull requests, reviews and issues. The earliest contributing day may also be checked for a GitHub join event. CodeYears does not query repository files, individual titles, pull request bodies or commit messages. It reads contributions from GitHub pages and does not access cookies via the Cookies API.
+
+City also requests public repositories from api.github.com without credentials. Names and UTC creation dates are used on the current profile page to place houses outside the city. They do not change contribution totals.
+
+## Retention and deletion
+
+The storage permission lets CodeYears keep preferences, the optional shortcut, the pending version and yearly records in local extension storage. Yearly records include dates, counts, retrieval time and format versions, scoped by visitor, profile and year. Signed-in records match both the numeric account ID and login shown by GitHub. Signed-out records stay separate. If identity is unknown or a signed-in ID is unavailable, CodeYears skips yearly caching and reuse of old views. Version 1.0.1 ignores earlier yearly records. Full page HTML is never cached.
+
+Current-year data can be reused for up to one hour within the same local day. Other years can be reused for up to 30 days. Expired data may remain until replaced or cleared. **More → Clear yearly contribution cache** removes this visitor’s records for this profile, including matching legacy entries. Other tabs refresh that city next time. Clearing is disabled when identity cannot be confirmed. Removing the extension deletes its local storage.
+
+Activity details can be reused in page memory for up to five minutes. Returning to the graph hides City. Switching browser tabs hides your own city until your session is confirmed again. Changing accounts discards the old view. Leaving the page releases the scene and activity details. Local diagnostics may record error reasons and counts without visitor details, credentials, repository names or complete responses.
+
+## Links and images
+
+Road signs use personal accounts mentioned in the profile bio. Billboards use up to 16 organization links and existing avatars on the page. Signs open the linked GitHub profiles. Visible follower and following counts influence decorative traffic. Old manual sign settings are no longer used or synced. When the viewer is known, the current tab’s GitHub session storage holds the viewer scope, destination and usernames along the return route. Restoring a tab may restore this session.
+
+The activeTab and scripting permissions let the toolbar interact with the current GitHub tab. Scripts and city artwork ship with the extension. Saving or copying a city image may reveal contributions visible to you. CodeYears does not upload the image.
+
+[Contact the maintainer on GitHub](https://github.com/wxy/CodeYears/issues). Keep private activity, credentials and cache contents out of public reports.

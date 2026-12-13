@@ -17,6 +17,36 @@
   "actionTitle": {
     "message": "CodeYears settings"
   },
+  "updateRelease": {
+    "message": "CodeYears 1.0.1"
+  },
+  "whatsNew": {
+    "message": "What’s new"
+  },
+  "updateProfileTitle": {
+    "message": "Your profile, one click away"
+  },
+  "updateProfileBody": {
+    "message": "Save your GitHub username on this device. Open your profile or change display settings from any tab."
+  },
+  "updateCityTitle": {
+    "message": "Find your way around the city"
+  },
+  "updateCityBody": {
+    "message": "Select six or more years for a full view with year labels. The white compass lines up with the roads. Red mailboxes mark public repositories."
+  },
+  "updateDataTitle": {
+    "message": "Fewer requests to GitHub"
+  },
+  "updateDataBody": {
+    "message": "CodeYears now checks several years at once. Cancel stops repository requests too. No new permissions are needed."
+  },
+  "acknowledgeUpdate": {
+    "message": "Got it, open settings"
+  },
+  "updateSaveError": {
+    "message": "Couldn’t dismiss the reminder. Open the popup again to retry."
+  },
   "viewGroup": {
     "message": "Contribution view"
   },

@@ -2,10 +2,14 @@ import { appearancePreference, readAppearanceSettings, saveAppearance, saveCityV
 import { localize, text, type MessageKey } from './i18n';
 import { languagePreference, readLanguagePreference, resolveLanguage, saveLanguagePreference, type LanguagePreference } from './language';
 import { isGitHubLogin } from '../platform/github/types';
+import { toolbarIcons, unreadVersionKey } from './update-notice';
 
 const main = document.querySelector<HTMLElement>('main')!;
 const settings = document.querySelector<HTMLElement>('#settings')!;
 const about = document.querySelector<HTMLElement>('#about')!;
+const whatsNew = document.querySelector<HTMLElement>('#whats-new')!;
+const acknowledge = document.querySelector<HTMLButtonElement>('#ack-update')!;
+const updateIcon = document.querySelector<HTMLImageElement>('#update-icon')!;
 const backToSettings = document.querySelector<HTMLAnchorElement>('#back-to-settings')!;
 const authorLink = document.querySelector<HTMLAnchorElement>('#about-author-link')!;
 const modes = document.querySelector<HTMLFieldSetElement>('#appearance')!;
@@ -34,6 +38,7 @@ const gitHubOrigin = 'https://github.com';
 // 只用于弹窗快捷链接。访问者身份及当前城市仍由实际页面提供。
 const profileKey = 'codeyears:ui:profile-login';
 let savedLogin = '';
+let unread = false;
 let appearance: Appearance = 'native';
 let showCity = true;
 let preference: LanguagePreference = 'auto';
@@ -68,7 +73,9 @@ function render() {
   productSite.href = language === 'zh-CN' ? productSite.dataset.zhHref! : englishProductUrl;
   for (const link of main.querySelectorAll<HTMLAnchorElement>('a[href]')) link.title = link.href;
   versionLabel.textContent = `v${version}`;
-  versionLabel.title = text(language, 'version', [version]);
+  versionLabel.title = `${text(language, 'version', [version])} · ${text(language, 'whatsNew')}`;
+  versionLabel.setAttribute('aria-label', versionLabel.title);
+  acknowledge.textContent = text(language, unread ? 'acknowledgeUpdate' : 'backToSettings');
   languageSelect.value = preference;
   profileInput.placeholder = text(language, 'usernamePlaceholder');
   cityVisibility.checked = showCity;
@@ -79,13 +86,33 @@ function render() {
 }
 
 function renderPane(focus = false) {
+  const showUpdate = unread || location.hash === '#whats-new';
   const showAbout = location.hash === '#about';
-  settings.hidden = showAbout;
-  about.hidden = !showAbout;
-  document.title = text(resolveLanguage(preference), showAbout ? 'aboutAuthor' : 'settingsTitle');
-  if (focus) (showAbout ? backToSettings : authorLink).focus({ preventScroll: true });
+  settings.hidden = showAbout || showUpdate;
+  about.hidden = showUpdate || !showAbout;
+  whatsNew.hidden = !showUpdate;
+  if (showUpdate) updateIcon.src = toolbarIcons[128];
+  document.title = text(resolveLanguage(preference), showUpdate ? 'whatsNew' : showAbout ? 'aboutAuthor' : 'settingsTitle');
+  if (focus) (showUpdate ? acknowledge : showAbout ? backToSettings : authorLink).focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', () => renderPane(true));
+
+acknowledge.addEventListener('click', async () => {
+  const wasUnread = unread;
+  if (unread) {
+    try {
+      await chrome.storage.local.remove(unreadVersionKey);
+      await chrome.action.setIcon({ path: toolbarIcons });
+      await chrome.action.setTitle({ title: chrome.i18n.getMessage('actionTitle') });
+    } catch {
+      show('updateSaveError', languageSelect, true);
+    }
+    unread = false;
+  }
+  history.replaceState(null, '', '#settings');
+  render();
+  (wasUnread ? (savedLogin ? profileLink : profileInput) : versionLabel).focus({ preventScroll: true });
+});
 
 function show(key: MessageKey, control: HTMLElement, error = false) {
   const group = control.closest('fieldset, .language')!;
@@ -219,13 +246,14 @@ extensionDetails.addEventListener('click', () => {
 
 // The current tab can be accessible via activeTab even if automatic site access is off.
 const hasGitHubAccess = chrome.permissions.contains({ origins: [`${gitHubOrigin}/*`] });
-const shortcut = chrome.storage.local.get(profileKey).catch(() => null);
-void Promise.all([readAppearanceSettings(), readLanguagePreference(), findActiveProfile(), hasGitHubAccess, shortcut]).then(([stored, savedLanguage, target, allowed, profile]) => {
+const popupState = chrome.storage.local.get([profileKey, unreadVersionKey]).catch(() => null);
+void Promise.all([readAppearanceSettings(), readLanguagePreference(), findActiveProfile(), hasGitHubAccess, popupState]).then(([stored, savedLanguage, target, allowed, profile]) => {
   appearance = stored.appearance;
   showCity = stored.showCity;
   preference = savedLanguage;
   profileTarget = target;
   const login = profile?.[profileKey];
+  unread = profile?.[unreadVersionKey] === version;
   savedLogin = isGitHubLogin(login) ? login : '';
   showProfile();
   render();

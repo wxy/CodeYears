@@ -17,6 +17,36 @@
   "actionTitle": {
     "message": "CodeYears 设置"
   },
+  "updateRelease": {
+    "message": "CodeYears 1.0.1"
+  },
+  "whatsNew": {
+    "message": "本次更新"
+  },
+  "updateProfileTitle": {
+    "message": "一键打开我的主页"
+  },
+  "updateProfileBody": {
+    "message": "保存 GitHub 用户名后，从任意网页都能直达你的主页，随时调整显示设置。用户名仅保存在本机。"
+  },
+  "updateCityTitle": {
+    "message": "在城市里辨认年份和方向"
+  },
+  "updateCityBody": {
+    "message": "选中六年或更多年份，地图会拉远并标出各区年份。白色罗盘与道路对齐，民居前的红信箱标出公开仓库。"
+  },
+  "updateDataTitle": {
+    "message": "减少对 GitHub 的请求"
+  },
+  "updateDataBody": {
+    "message": "查看多年贡献时，多个年份可以一起读取。点击取消，仓库请求也会停止。本次更新没有新增权限。"
+  },
+  "acknowledgeUpdate": {
+    "message": "知道了，进入设置"
+  },
+  "updateSaveError": {
+    "message": "未能清除更新提醒，请重新打开弹窗后再试。"
+  },
   "viewGroup": {
     "message": "贡献展示方式"
   },

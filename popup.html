@@ -56,7 +56,7 @@
       .language { font-weight: 600; }
       select, button { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: var(--surface); }
       button { cursor: pointer; }
-      #open-city, #save-profile, #open-profile { min-block-size: 34px; border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; padding-inline: 12px; }
+      #open-city, #save-profile, #open-profile, #ack-update { min-block-size: 34px; border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; padding-inline: 12px; }
       button:active:not(:disabled), #open-profile:active { filter: brightness(.92); }
       fieldset:disabled .setting-row, button:disabled, select:disabled { cursor: default; }
       :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -66,6 +66,13 @@
       footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding-block-start: 10px; margin-block-start: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
       footer nav { display: flex; flex-wrap: wrap; gap: 4px 8px; }
       #version { white-space: nowrap; font-variant-numeric: tabular-nums; }
+      #whats-new header { display: flex; align-items: center; gap: 12px; }
+      #whats-new header span { font-size: 12px; font-weight: 600; color: var(--accent); }
+      #whats-new h1 { margin: 0; font-size: 21px; }
+      #whats-new dl { margin: 14px 0 18px; }
+      #whats-new dt { border-block-start: 1px solid var(--line); padding-block-start: 11px; font-size: 14px; font-weight: 650; }
+      #whats-new dd { margin: 4px 0 12px; color: var(--muted); line-height: 1.55; }
+      #ack-update { width: 100%; min-block-size: 38px; }
       a { color: var(--accent); text-underline-offset: 3px; }
       footer a, .author-link { display: inline-flex; align-items: center; min-block-size: 24px; min-inline-size: 24px; }
       #back-to-settings { gap: 5px; margin-block-end: 6px; }
@@ -150,8 +157,26 @@
             <a href="https://github.com/wxy/CodeYears" target="_blank" rel="noopener noreferrer" data-i18n="sourceCode"></a>
             <a href="https://github.com/wxy/CodeYears/issues" target="_blank" rel="noopener noreferrer" data-i18n="feedback"></a>
           </nav>
-          <span id="version"></span>
+          <a id="version" href="#whats-new"></a>
         </footer>
+      </section>
+      <section id="whats-new" aria-labelledby="update-heading" hidden>
+        <header>
+          <img id="update-icon" width="54" height="54" alt="" />
+          <div>
+            <span data-i18n="updateRelease"></span>
+            <h1 id="update-heading" data-i18n="whatsNew"></h1>
+          </div>
+        </header>
+        <dl>
+          <dt data-i18n="updateProfileTitle"></dt>
+          <dd data-i18n="updateProfileBody"></dd>
+          <dt data-i18n="updateCityTitle"></dt>
+          <dd data-i18n="updateCityBody"></dd>
+          <dt data-i18n="updateDataTitle"></dt>
+          <dd data-i18n="updateDataBody"></dd>
+        </dl>
+        <button type="button" id="ack-update"></button>
       </section>
       <section id="about" aria-labelledby="author-heading" hidden>
         <a id="back-to-settings" class="author-link" href="#settings">

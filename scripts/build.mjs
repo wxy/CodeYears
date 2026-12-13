@@ -16,14 +16,16 @@ async function cityCatalog() {
 }
 
 await build({ build: { outDir: values.outDir, watch, ...(values.watch ? { emptyOutDir: false } : {}) } });
-await build({
-  configFile: false,
-  publicDir: false,
-  build: {
-    target: "es2022", outDir: values.outDir, emptyOutDir: false, watch,
-    lib: { entry: "src/extension/entry.ts", name: "CodeYearsEntry", formats: ["iife"], fileName: () => "entry.js" },
-  },
-});
+for (const [entry, name] of [["entry", "CodeYearsEntry"], ["update-worker", "CodeYearsUpdate"]]) {
+  await build({
+    configFile: false,
+    publicDir: false,
+    build: {
+      target: "es2022", outDir: values.outDir, emptyOutDir: false, watch,
+      lib: { entry: `src/extension/${entry}.ts`, name, formats: ["iife"], fileName: () => `${entry}.js` },
+    },
+  });
+}
 await build({
   configFile: false,
   publicDir: false,

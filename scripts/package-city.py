@@ -29,10 +29,12 @@ if "options_ui" in manifest or manifest["action"].get("default_popup") != "popup
     raise SystemExit("Settings must be served by the toolbar popup")
 
 # An explicit distribution list excludes repository material, source maps and local data.
-files = {name: dist / name for name in ("manifest.json", "popup.html", "entry.js", "content.js", "landscape.js", "calendar.js")}
+files = {name: dist / name for name in ("manifest.json", "popup.html", "entry.js", "update-worker.js", "content.js", "landscape.js", "calendar.js")}
 for locale in ("en", "zh_CN"):
     name = f"_locales/{locale}/messages.json"
     files[name] = dist / name
+    if json.loads(files[name].read_text())["updateRelease"]["message"] != f"CodeYears {version}":
+        raise SystemExit(f"Refresh the {locale} update notes for {version} before packaging")
 sprites = json.loads((root / "src/renderers/city-baked-catalog.json").read_text())
 preview = set(json.loads((root / "scripts/city-preview-only.json").read_text()))
 for key, sprite in sprites.items():

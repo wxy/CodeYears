@@ -10,7 +10,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXED = {'manifest.json', 'popup.html', 'entry.js', 'content.js', 'landscape.js', 'calendar.js'}
+FIXED = {'manifest.json', 'popup.html', 'entry.js', 'update-worker.js', 'content.js', 'landscape.js', 'calendar.js'}
 CALENDAR_ASSETS = {'cottage.webp', 'garden.webp', 'courtyard.webp', 'terrace.webp', 'mansard.webp', 'clinic.webp',
                    'limestone.webp', 'apartment.webp', 'duplex.webp', 'office-blue.webp', 'office-amber.webp',
                    'tower-green.webp'}
@@ -56,6 +56,7 @@ def verify(archive, build):
         require(manifest.get('permissions') == ['activeTab', 'scripting', 'storage'], 'permissions changed')
         require(not any(key in manifest for key in ('host_permissions', 'optional_permissions', 'optional_host_permissions')), 'host/optional permissions forbidden')
         require(manifest.get('content_scripts') == ENTRY, 'automatic entry scope changed')
+        require(manifest.get('background') == {'service_worker': 'update-worker.js'}, 'update worker changed')
         require(manifest.get('web_accessible_resources') == WAR, 'resource exposure changed')
         require(manifest.get('content_security_policy') == {'extension_pages': "script-src 'self'; object-src 'none'"}, 'CSP changed')
         require('options_ui' not in manifest and manifest['action'].get('default_popup') == 'popup.html',
@@ -64,6 +65,8 @@ def verify(archive, build):
         require(manifest.get('default_locale') == 'en', 'expected English fallback locale')
         catalogs = [read_json(ROOT / f'public/_locales/{locale}/messages.json') for locale in ('en', 'zh_CN')]
         require(catalogs[0] and catalogs[0].keys() == catalogs[1].keys(), 'locale keys differ')
+        require(all(c['updateRelease']['message'] == f'CodeYears {version}' for c in catalogs),
+                'update notes must match the packaged version in each language')
         for key in catalogs[0]:
             messages = [catalog[key]['message'] for catalog in catalogs]
             require(all(isinstance(message, str) and message for message in messages), f'empty locale message: {key}')

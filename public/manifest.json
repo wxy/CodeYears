@@ -5,6 +5,7 @@
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
   "permissions": ["activeTab", "scripting", "storage"],
+  "background": { "service_worker": "update-worker.js" },
   "content_scripts": [{ "matches": ["https://github.com/*"], "js": ["entry.js"], "run_at": "document_idle" }],
   "action": {
     "default_title": "__MSG_actionTitle__",
