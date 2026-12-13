@@ -14,6 +14,8 @@ import { CITY_ROADSIDE_ASSETS } from "./city-roadside";
 import { createRepositorySites } from "./city-repository-sites";
 import type { CityRoadLabel, LandscapeView, LandscapeViewport, ViewMode } from "./types";
 
+declare const __CODEYEARS_CITY_ONLY__: boolean;
+
 export interface CityRoadControl extends CityRoadLabel { sign: HTMLAnchorElement | HTMLButtonElement; surface?: HTMLAnchorElement }
 export interface CityReturnControl { sign:HTMLElement; surface:HTMLAnchorElement; label:string }
 
@@ -39,7 +41,7 @@ export interface ContributionLandscape {
   /** 仅为已确认的注册日准备纪念物。失败可继续按普通贡献规划这一批。 */
   prepareJoiningTower(signal: AbortSignal): Promise<boolean>;
   /** 渐进City：该批素材就绪并交换画面后resolve，不等待短填入动画。 */
-  updateDays(days: readonly DailyContribution[], joinedOn?:string): Promise<void>;
+  updateDays(days: readonly DailyContribution[], joinedOn?:string, complete?:boolean): Promise<void>;
   dispose(): void;
 }
 
@@ -60,8 +62,18 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
   const roadLayer=document.createElement('div');roadLayer.className='city-road-links';host.append(roadLayer);
   const repositorySites=createRepositorySites(host);
   let repositoryCreations:readonly RepositoryCreation[]=[];
-  const organizationLinks=createOrganizationLinks(host,(dx,dy)=>{
-    inOverview=false;viewport.panX+=dx;viewport.panY+=dy;schedule();
+  const panBy=(dx:number,dy:number)=>{
+    framing="manual";viewport.panX+=dx;viewport.panY+=dy;schedule();
+  };
+  const organizationLinks=createOrganizationLinks(host,panBy);
+  roadLayer.addEventListener('focusin',event=>{
+    const sign=event.target;
+    if(!(sign instanceof HTMLElement)||!sign.matches('.city-road-sign:focus-visible'))return;
+    hideCredit();
+    const face=sign.getBoundingClientRect(),map=roadLayer.getBoundingClientRect();
+    if(face.left<map.left+5||face.right>map.right-5||face.top<map.top+5||face.bottom>map.bottom-5){
+      panBy(map.left+(map.width-face.width)/2-face.left,map.top+(map.height-face.height)/2-face.top);
+    }
   });
   const {corner}=organizationLinks,creditLink=document.createElement('a'),creditForeground=document.createElement('canvas');
   creditLink.className='city-map-credit';creditLink.lang='en';creditLink.hidden=true;
@@ -85,20 +97,22 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
     creditVisible=visible;creditLink.toggleAttribute('data-visible',visible);
     positionCredit();schedule();
   };
-  const hideCredit=()=>{window.clearTimeout(creditTimeout);setCreditVisible(false)};
+  const hideCredit=()=>{window.clearTimeout(creditTimeout);corner.removeAttribute('data-export');setCreditVisible(false)};
   const revealCredit=()=>{
     if(!creditLogin||disposed||suspended||document.hidden)return;
+    if(corner.hasAttribute('data-export')){corner.removeAttribute('data-export');positionCredit();schedule()}
     setCreditVisible(true);window.clearTimeout(creditTimeout);
     creditTimeout=window.setTimeout(hideCredit,5000);
   };
   let posters:readonly OrganizationPoster[]=[];
   let frameImages:CityImages|undefined,frameRequested=false;
   let roadAnchors:readonly CityRoadControl[]=[],returnSign:CityReturnControl|undefined;
-  let inOverview=false;
+  // 镜头只在用户首次操作前自动取景，全景按钮始终按完整地图复位。
+  let framing:"initial"|"overview"|"manual"|"sparse"=progressiveCity&&reservedYears.length>5?"overview":"initial";
   let cityZoomFloor=minZoom;
   let overviewOverlays:{top:HTMLElement;bottom:HTMLElement} | undefined;
   const refitOverview=(target=layer)=>{
-    if(!inOverview)return;
+    if(framing!=="overview")return;
     const top=overviewOverlays?.top,bottom=overviewOverlays?.bottom;
     const topInset=top?.offsetHeight ? top.offsetTop+top.offsetHeight : 0;
     const zoomInset=bottom?.offsetHeight ? viewport.height-bottom.offsetTop : 0;
@@ -190,6 +204,7 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
           images=ready;layer=createCityView(cityScene,ready);
         }
       }else{
+        if(typeof __CODEYEARS_CITY_ONLY__!=="undefined"&&__CODEYEARS_CITY_ONLY__)throw new Error("此版本仅提供城市视图。");
         const module=await import("./terrain-view");if(disposed||token!==generation)return;
         layer=module.createTerrainView(days,()=>{blocked=true;pause();cancelAnimationFrame(raf);raf=0;notify("图形上下文已中断，请重新生成风景。")});
       }
@@ -203,10 +218,14 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
     if(suspended)return;
     viewport.width=Math.max(host.clientWidth,1);viewport.height=Math.max(host.clientHeight,1);
     positionCredit();
-    if(inOverview){refitOverview();schedule()}else zoomAt(1);
+    if(framing==="overview"){refitOverview();schedule()}
+    else {
+      if(framing==="sparse")Object.assign(viewport,layer?.fitSparse?.(viewport)??{zoom:zoomBase,panX:0,panY:0});
+      zoomAt(1);
+    }
   };
   const observer=new ResizeObserver(entries=>{
-    if(inOverview||entries.some(entry=>entry.target===host))resize();
+    if(framing==="overview"||entries.some(entry=>entry.target===host))resize();
   });
   observer.observe(host);
   const preference=matchMedia("(prefers-color-scheme: dark)");
@@ -218,20 +237,20 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
   let pointer:{id:number;x:number;y:number;dragging:boolean;road:boolean}|undefined,suppressRoadClick=false;
   const down=(event:PointerEvent)=>{
     if(pointer||event.button!==0)return;
-    if(event.pointerType==='mouse')revealCredit();
+    revealCredit();
     const target=event.target instanceof Element?event.target:undefined,road=!!target?.closest('.city-road-surface,button.city-road-sign');
     if(!road&&target?.closest('a,button,input,.city-org-directory,.repository-site'))return;
     suppressRoadClick=false;pointer={id:event.pointerId,x:event.clientX,y:event.clientY,dragging:!road,road};
     if(!road){host.setPointerCapture(event.pointerId);host.style.cursor="grabbing"}
   };
   const move=(event:PointerEvent)=>{
-    if(event.pointerType==='mouse')revealCredit();
+    revealCredit();
     if(!pointer||pointer.id!==event.pointerId)return;
     if(!pointer.dragging){
       if(Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)<4)return;
       pointer.dragging=true;host.setPointerCapture(event.pointerId);host.style.cursor="grabbing";
     }
-    inOverview=false;viewport.panX+=event.clientX-pointer.x;viewport.panY+=event.clientY-pointer.y;pointer.x=event.clientX;pointer.y=event.clientY;schedule();
+    panBy(event.clientX-pointer.x,event.clientY-pointer.y);pointer.x=event.clientX;pointer.y=event.clientY;
   };
   const up=(event:PointerEvent)=>{if(pointer?.id!==event.pointerId)return;suppressRoadClick=pointer.road&&pointer.dragging;pointer=undefined;host.style.cursor="grab"};
   const click=(event:MouseEvent)=>{if(suppressRoadClick){suppressRoadClick=false;event.preventDefault();event.stopPropagation()}};
@@ -244,7 +263,7 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
     const next=Math.min(max,Math.max(min,viewport.zoom*factor));
     if(factor!==1){
       if(next===viewport.zoom)return;
-      inOverview=false;
+      framing="manual";
     }
     const ratio=next/viewport.zoom;
     viewport.panX=x-(x-viewport.panX)*ratio;viewport.panY=y-(y-viewport.panY)*ratio;viewport.zoom=next;onZoomChange?.(next/zoomBase);schedule();
@@ -259,18 +278,21 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
   const creditContextMenu=(event:MouseEvent)=>{
     revealCredit();
     // 原生图片菜单取得画布时，铭牌已经在这张图里。
-    if(creditVisible&&event.target===layer?.canvas)drawCurrent();
+    if(creditVisible&&event.target===layer?.canvas){
+      if(creditLink.offsetWidth===creditLink.offsetHeight){corner.setAttribute('data-export','');positionCredit()}
+      drawCurrent();
+    }
   };
   // Only the stable, focused scene host owns arrows; inputs and browser shortcuts keep theirs.
   const keydown=(event:KeyboardEvent)=>{
     if(disposed||view==="terrain"||event.target!==host||!host.matches(":focus")||event.altKey||event.ctrlKey||event.metaKey)return;
     if(event.key==='+'||event.key==='='||event.key==='-'){
-      event.preventDefault();event.stopPropagation();zoomAt(event.key==='-'?.8:1.25);return;
+      event.preventDefault();event.stopPropagation();revealCredit();zoomAt(event.key==='-'?.8:1.25);return;
     }
     if(event.shiftKey)return;
     const delta:Record<string,[number,number]>={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[0,-40],ArrowDown:[0,40]};
     const move=delta[event.key];if(!move)return;
-    event.preventDefault();event.stopPropagation();inOverview=false;viewport.panX+=move[0];viewport.panY+=move[1];schedule();
+    event.preventDefault();event.stopPropagation();revealCredit();panBy(move[0],move[1]);
   };
   const visibility = () => {
     if (!document.hidden) { schedule(); return; }
@@ -314,9 +336,10 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
           frameImages=ready;
           layer?.setOrganizationPosters?.(posters,ready[organizationFrameId]);
           refitOverview();schedule();
-        },error=>{
+        },()=>{
           frameRequested=false;
-          if(!disposed)notify(error.message);
+          // 组织牌没有边框时不落位。贡献图和统计仍可独立完成。
+          if(!disposed)console.warn("[CodeYears] 组织牌边框未载入，已略过组织牌。");
         });
       }
     },
@@ -362,13 +385,13 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
     },
     async setView(mode){
       if(disposed||mode===view||progressiveCity)return;
-      inOverview=false;view=mode;
+      framing="manual";view=mode;
       await prepare();
     },
     zoomBy:zoomAt,
     zoomToMax(){zoomAt((layer?.maxZoom?.(viewport)??5)/viewport.zoom)},
     resetView(overlays){
-      inOverview=true;overviewOverlays=overlays;
+      framing="overview";overviewOverlays=overlays;
       if(overlays){observer.observe(overlays.top);observer.observe(overlays.bottom)}
       refitOverview();schedule();
     },
@@ -389,7 +412,7 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
         return false;
       }
     },
-    async updateDays(nextDays,joinedOn){
+    async updateDays(nextDays,joinedOn,complete){
       if(!progressiveCity)throw new Error("逐年填入仅适用于预留年份的City。");
       if(disposed)throw new DOMException("城市已关闭。","AbortError");
       const token=++generation;
@@ -410,7 +433,12 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
         images??={};if(added)Object.assign(images,added);merged=true;
         const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
         const prefix=reduced?nextDays.length:Math.min(Math.floor(revealedDays),nextDays.length);
-        next=createCityView(nextScene,images,prefix,createOrganicGround(organic));configureCanvas(next);
+        next=createCityView(nextScene,images,prefix,createOrganicGround(organic));
+        if(complete&&framing==="initial"){
+          const fit=next.fitSparse?.(viewport);
+          if(fit){framing="sparse";Object.assign(viewport,fit);onZoomChange?.(fit.zoom/zoomBase)}
+        }
+        configureCanvas(next);
         // 纪念物素材可能跨过一次返回城市；交换画面前使用当前访问的车阵。
         if(plannedSeed!==trafficSeed||plannedConnections!==trafficConnections)next.setVehicles?.(organic.planVehicles(trafficSeed,trafficConnections));
         // 新层先完成一次绘制再交换，素材准备期间原图和取景始终保留。

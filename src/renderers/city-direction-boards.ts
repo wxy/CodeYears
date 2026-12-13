@@ -1,5 +1,5 @@
 import { cityRoadWidth, type CityRoadRoute, type RoadPoint } from './city-roads';
-import type { CitySprite } from './city-assets';
+import { spriteAtSize, spriteSamples, type CitySprite } from './city-assets';
 import face from './direction-board-layout.json';
 
 const project=(x:number,z:number):RoadPoint=>[(x-z)*.5,(x+z)*.25];
@@ -9,7 +9,8 @@ export interface DirectionBoard {
   bounds?:{left:number;right:number;top:number;bottom:number};
   groundX:number; groundY:number;
   paintRoad(context:CanvasRenderingContext2D):void;
-  paint(context:CanvasRenderingContext2D):void;
+  paint(context:CanvasRenderingContext2D,pixels:number):void;
+  dispose():void;
 }
 
 /** 精绘牌面、道路名称和命中区域共用世界坐标；两种朝向保持文字正向。 */
@@ -59,6 +60,29 @@ export function planDirectionBoard(route:CityRoadRoute,label:string,kind:'outbou
   const point=(s:number,y:number):RoadPoint=>[px+vx*s,py+vy*s+y];
   const polygon=[point(-width/2-.55,top-.5),point(width/2+.55,top-.5),point(width/2+.55,top+height+.45),point(-width/2-.55,top+height+.45)];
   const corners=[...polygon,...[sprite.left,sprite.left+sprite.width].flatMap(s=>[point(s,sprite.top),point(s,sprite.top+sprite.height)])];
+  const paintSign=(context:CanvasRenderingContext2D,x:number,y:number)=>{
+    // 正视母版与文字接受同一个竖直平面投影；支架和法兰一并落在安装点。
+    context.save();
+    context.transform(vx,vy,0,1,x,y);
+    context.drawImage(sprite.canvas,sprite.left,sprite.top,sprite.width,sprite.height);
+    if(label){
+      context.translate(0,top+height/2);
+      context.fillStyle='#fff9e8';
+      // 实心方向箭头在总览缩小时仍能和字形分开。
+      context.save();context.translate(arrow*(width/2-.88),0);context.scale(arrow,1);
+      context.beginPath();context.moveTo(-.39,-.095);context.lineTo(.04,-.095);
+      context.lineTo(.04,-.31);context.lineTo(.43,0);context.lineTo(.04,.31);
+      context.lineTo(.04,.095);context.lineTo(-.39,.095);context.closePath();context.fill();context.restore();
+      context.scale(.01,.01);context.font=`650 ${font*100}px ${signTypeface}`;
+      context.textAlign='center';context.textBaseline='middle';
+      lines.forEach((line,i)=>context.fillText(line,-arrow*48,(i-(lines.length-1)/2)*font*108));
+    }
+    context.restore();
+  };
+  // 先投影再缩小，牌面、文字和细边共用同一组透明缩略图。近看直接画原图。
+  const density=64;
+  const left=vx*sprite.left,upper=sprite.top+Math.min(vy*sprite.left,vy*(sprite.left+sprite.width));
+  let levels:HTMLCanvasElement[]|undefined;
   return {
     polygon,groundX:px,groundY:py,
     bounds:label?{left:Math.min(...corners.map(p=>p[0])),right:Math.max(...corners.map(p=>p[0])),top:Math.min(...corners.map(p=>p[1])),bottom:Math.max(...corners.map(p=>p[1]))}:undefined,
@@ -73,24 +97,28 @@ export function planDirectionBoard(route:CityRoadRoute,label:string,kind:'outbou
       context.fillStyle='#626d68';context.fillRect(-span/2-16,-roadFont*65,span+32,roadFont*130);
       context.fillStyle='#eff2df';context.fillText(roadText,0,0);context.restore();
     },
-    paint(context){
-      // 正视母版与文字接受同一个竖直平面投影；支架和法兰一并落在安装点。
-      context.save();
-      context.transform(vx,vy,0,1,px,py);
-      context.drawImage(sprite.canvas,sprite.left,sprite.top,sprite.width,sprite.height);
-      if(label){
-        context.translate(0,top+height/2);
-        context.fillStyle='#fff9e8';
-        // 实心方向箭头在总览缩小时仍能和字形分开。
-        context.save();context.translate(arrow*(width/2-.88),0);context.scale(arrow,1);
-        context.beginPath();context.moveTo(-.39,-.095);context.lineTo(.04,-.095);
-        context.lineTo(.04,-.31);context.lineTo(.43,0);context.lineTo(.04,.31);
-        context.lineTo(.04,.095);context.lineTo(-.39,.095);context.closePath();context.fill();context.restore();
-        context.scale(.01,.01);context.font=`650 ${font*100}px ${signTypeface}`;
-        context.textAlign='center';context.textBaseline='middle';
-        lines.forEach((line,i)=>context.fillText(line,-arrow*48,(i-(lines.length-1)/2)*font*108));
+    paint(context,pixels){
+      if(pixels>=density){
+        paintSign(context,px,py);
+        return;
       }
-      context.restore();
+      if(!levels){
+        const surface=document.createElement('canvas');
+        // 让前四次减半都按完整像素对取样，零散的半像素会在斜边形成亮点。
+        surface.width=Math.ceil(vx*sprite.width*density/16)*16;
+        surface.height=Math.ceil((sprite.height+Math.abs(vy)*sprite.width)*density/16)*16;
+        const target=surface.getContext('2d')!;
+        target.setTransform(density,0,0,density,-left*density,-upper*density);
+        target.imageSmoothingQuality='high';
+        paintSign(target,0,0);
+        levels=spriteSamples(surface);
+      }
+      const w=levels[0].width/density,h=levels[0].height/density;
+      context.drawImage(spriteAtSize(levels,w*pixels,h*pixels),px+left,py+upper,w,h);
+    },
+    dispose(){
+      if(levels)for(const image of levels)image.width=image.height=0;
+      levels=undefined;
     },
   };
 }

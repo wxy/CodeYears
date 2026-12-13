@@ -1,7 +1,7 @@
 import type { DailyContribution } from '../data/types';
 import { confirmViewer, ensureCurrent, ViewerChangedError } from '../platform/github/load-year';
 import { fetchProjectActivities, type ProjectActivity, type DayActivities } from '../platform/github/project-details';
-import { isProfileOwner, type GitHubPageContext } from '../platform/github/types';
+import { cacheViewer, isProfileOwner, type GitHubPageContext } from '../platform/github/types';
 import type { Language } from './language';
 
 /** 只合并真正连续的成员日，跨周地块保留中间的空档。 */
@@ -51,8 +51,9 @@ export function createCityHover(host:HTMLElement,options:{
   const cache=new Map<string,{details:DayActivities;expires:number}>();
   let cacheScope='',key='',timer=0,closeTimer=0,request:AbortController|undefined,anchor={x:0,y:0},reveal:Animation|undefined;
   const syncCache=(context:GitHubPageContext)=>{
-    const scope=`${isProfileOwner(context)?'owner':'public'}:${context.profileLogin.toLowerCase()}`;
-    if(cacheScope!==scope){cache.clear();cacheScope=scope}
+    const viewer=cacheViewer(context);
+    const scope=`${viewer?.kind==='authenticated'?viewer.id:'public'}:${context.profileLogin.toLowerCase()}`;
+    if(!viewer||cacheScope!==scope){cache.clear();cacheScope=scope}
     for(const [date,entry]of cache)if(entry.expires<=Date.now())cache.delete(date);
   };
   const confirm=async(context:GitHubPageContext,signal:AbortSignal)=>{
@@ -113,7 +114,10 @@ export function createCityHover(host:HTMLElement,options:{
       for(const date of dates){const details=loaded.get(date)??cache.get(date)?.details;if(details){projects.push(...details.projects);joinedGitHub||=details.joinedGitHub}}
       return {projects,joinedGitHub};
     };
-    const partial=()=>dates.some(date=>!loaded.has(date)&&!cache.has(date));
+    const partial=()=>dates.some(date=>{
+      const day=loaded.get(date)??cache.get(date)?.details;
+      return !day||day.incomplete;
+    });
     const publish=()=>publishing??=(async()=>{
       await confirm(context,signal);if(signal.aborted||key!==target)return;
       for(const [date,details]of loaded)cache.set(date,{details,expires:Date.now()+5*60000});
@@ -121,7 +125,7 @@ export function createCityHover(host:HTMLElement,options:{
     })().finally(()=>{publishing=undefined});
     try{
       await confirm(context,signal);if(signal.aborted||key!==target)return;
-      if(!missing.length){render(days,collect(),false);return}
+      if(!missing.length){render(days,collect(),false,partial());return}
       render(days,collect(),true,true);
       await Promise.all(Array.from({length:Math.min(2,missing.length)},async()=>{
         while(cursor<missing.length){

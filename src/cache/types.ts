@@ -1,12 +1,14 @@
 import type { ContributionYear } from "../data/types";
 
-/** 身份不明时不得构造缓存作用域；识别方法和运行时校验留待 P1 验证。 */
+/** 用户名可用于在线核对。只有稳定的访问者 ID 才能用于已登录缓存。 */
 export type ViewerIdentity =
-  | { readonly kind: "authenticated"; readonly login: string }
+  | { readonly kind: "authenticated"; readonly login: string; readonly id?: string }
   | { readonly kind: "signed-out" };
 
+export type CacheViewer = Required<ViewerIdentity>;
+
 export interface YearCacheScope {
-  readonly viewer: ViewerIdentity;
+  readonly viewer: CacheViewer;
   readonly profileLogin: string;
   readonly year: number;
 }

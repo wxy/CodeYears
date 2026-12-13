@@ -17,7 +17,8 @@ export async function loadCityImages(base: string, ids: readonly string[], signa
   const images: CityImages = {};
   try {
     signal?.throwIfAborted();
-    const requests = [...new Set(ids)].map(async id => {
+    const unique = [...new Set(ids)];
+    const requests = unique.map(async id => {
       const decoration = createCityDecoration(id);
       if (decoration) return { [id]: decoration };
       const entry = sprites[id];
@@ -48,8 +49,9 @@ export async function loadCityImages(base: string, ids: readonly string[], signa
     });
     const results = await Promise.allSettled(requests);
     for (const result of results) if (result.status === 'fulfilled') Object.assign(images, result.value);
-    const failed = results.find(result => result.status === 'rejected');
-    if (failed) throw new Error('城市素材加载失败，请重新生成风景。', { cause: failed.reason });
+    // 信箱只帮助辨认仓库。图片缺失时仍可从院落打开卡片。
+    const failed = results.find((result, i) => result.status === 'rejected' && unique[i] !== 'repository-mailbox');
+    if (failed?.status === 'rejected') throw new Error('城市素材加载失败，请重新生成风景。', { cause: failed.reason });
     signal?.throwIfAborted();
     return images;
   } catch (error) {
@@ -61,3 +63,27 @@ export async function loadCityImages(base: string, ids: readonly string[], signa
 export const closeCityImages = (images: CityImages) => Object.values(images).forEach(sprite => {
   sprite.canvas.width = sprite.canvas.height = 0;
 });
+
+/** 每级只缩小一半，避免远景细线随像素位置跳闪。首级原图由调用方管理。 */
+export function spriteSamples(original: HTMLCanvasElement) {
+  const levels = [original];
+  let source = original;
+  while (Math.max(source.width, source.height) > 32) {
+    const small = document.createElement('canvas');
+    small.width = Math.ceil(source.width / 2);
+    small.height = Math.ceil(source.height / 2);
+    const target = small.getContext('2d')!;
+    target.imageSmoothingQuality = 'high';
+    target.drawImage(source, 0, 0, small.width, small.height);
+    levels.push(small);
+    source = small;
+  }
+  return levels;
+}
+
+export function spriteAtSize(levels: HTMLCanvasElement[], width: number, height: number) {
+  for (let i = levels.length - 1; i > 0; i--) {
+    if (levels[i].width >= width && levels[i].height >= height) return levels[i];
+  }
+  return levels[0];
+}

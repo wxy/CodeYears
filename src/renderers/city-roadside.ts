@@ -4,7 +4,7 @@ import { CITY_RIVER_BANK_DEPTH } from './city-layout';
 import { cityTreeClearsBridges } from './city-road-network';
 import type { CityScene, CitySceneItem } from './city-view';
 
-export const CITY_ROADSIDE_ASSETS = ['broadleaf-a', 'cottage-gable', 'villa-hip', 'res-mono-limestone'] as const;
+export const CITY_ROADSIDE_ASSETS = ['broadleaf-a', 'cottage-gable', 'villa-hip', 'res-mono-limestone', 'repository-mailbox'] as const;
 
 const ornament = (id: string, x: number, z: number, factor: number): CitySceneItem =>
   ({ id, x: x - factor / 2, z: z - factor / 2, w: factor, d: factor, factor, flat: false });
@@ -153,6 +153,8 @@ export function planCityRoadside(scene: CityScene, highways: readonly CityRoadRo
               const homeZ = z + edge.dz * offset + edge.dx * setback;
               return ornament(models[(index + house) % models.length], homeX, homeZ, size);
             });
+            // 两个正轴都朝向镜头，信箱落在院落近角，与房屋和路树按地面深度一起排序。
+            items.push(ornament('repository-mailbox', x + .42, z + .70, .145));
             return {entry, year, items};
           });
       });

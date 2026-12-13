@@ -19,7 +19,11 @@ export function createOrganizationLinks(host:HTMLElement,panBy:(dx:number,dy:num
     .city-map-credit[hidden] { display:none; }
     .city-map-credit:hover { outline:1px solid #efe0a9; outline-offset:-1px; }
     .city-map-credit:focus-visible { outline:2px solid #efe0a9; outline-offset:2px; }
-    @container city-map (width < 410px) { .city-map-corner { inset-block-end:56px; } }
+    @container city-map (width < 500px) {
+      .city-map-corner:not([data-export]) { inline-size:36px; }
+      .city-map-corner:not([data-export]) .city-map-credit { block-size:36px; border-radius:10px; }
+      .city-map-corner[data-export] { inset-block-end:56px; }
+    }
   `;
   const tooltip=document.createElement('span');tooltip.className='city-org-tooltip';tooltip.hidden=true;tooltip.setAttribute('aria-hidden','true');
   const corner=document.createElement('div');corner.className='city-map-corner';

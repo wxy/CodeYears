@@ -1,6 +1,6 @@
 {
   "cityCompass": {
-    "message": "Map compass. North is upper right and south is lower left."
+    "message": "Map compass. North is upper right, east is lower right, south is lower left and west is upper left."
   },
   "repositoryCreations": {
     "message": "Public repository creations"
@@ -17,6 +17,36 @@
   "actionTitle": {
     "message": "CodeYears settings"
   },
+  "updateRelease": {
+    "message": "CodeYears 1.0.1"
+  },
+  "whatsNew": {
+    "message": "What’s new"
+  },
+  "updateProfileTitle": {
+    "message": "Your profile, one click away"
+  },
+  "updateProfileBody": {
+    "message": "Save your GitHub username on this device. Open your profile or change display settings from any tab."
+  },
+  "updateCityTitle": {
+    "message": "Find your way around the city"
+  },
+  "updateCityBody": {
+    "message": "Select six or more years for a full view with year labels. The white compass lines up with the roads. Red mailboxes mark public repositories."
+  },
+  "updateDataTitle": {
+    "message": "Fewer requests to GitHub"
+  },
+  "updateDataBody": {
+    "message": "CodeYears now checks several years at once. Cancel stops repository requests too. No new permissions are needed."
+  },
+  "acknowledgeUpdate": {
+    "message": "Got it, open settings"
+  },
+  "updateSaveError": {
+    "message": "Couldn’t dismiss the reminder. Open the popup again to retry."
+  },
   "viewGroup": {
     "message": "Contribution view"
   },
@@ -25,6 +55,15 @@
   },
   "contributions": {
     "message": "Contributions"
+  },
+  "reloadCity": {
+    "message": "Reload city"
+  },
+  "warnMissingActorId": {
+    "message": "GitHub account ID unavailable. This view uses live data only."
+  },
+  "emptyCity": {
+    "message": "No contribution buildings in this period."
   },
   "retry": {
     "message": "Retry"
@@ -183,16 +222,16 @@
     "message": "City legend"
   },
   "legendHeading": {
-    "message": "Read your city · Daily contributions"
+    "message": "Daily contributions and buildings"
   },
   "legendZero": {
-    "message": "Nature / urban paving"
+    "message": "Nature or paving"
   },
   "legendBungalow": {
     "message": "Single-storey homes"
   },
   "legendLowRise": {
-    "message": "Low-rise homes / shops"
+    "message": "Low-rise homes or shops"
   },
   "legendApartment": {
     "message": "Apartments"
@@ -203,23 +242,59 @@
   "legendTower": {
     "message": "Towers"
   },
+  "legendRepository": {
+    "message": "Each courtyard with a red mailbox marks a public repository. Select it to see the name and creation date."
+  },
   "legendLevels": {
-    "message": "Fixed levels use real daily counts. Adjacent cells in the same level may merge into supported footprints, so one building can represent several dates. Single-storey homes stay on single cells."
+    "message": "Daily counts determine building types. Adjacent plots in the same range can merge and keep all dates and counts. Single-storey homes occupy one plot each."
   },
   "legendWonders": {
-    "message": "Sustained dense contributions can become a stadium, theater or landmark park, with up to two wonders per year. Their larger footprints represent density and preserve every date and count. A landmark park is not a low-contribution grass tile."
+    "message": "Sustained high activity can create a stadium, theater or landmark park, up to two per year."
   },
   "legendNature": {
-    "message": "Zero-count tiles follow their surroundings: grass, trees or ponds in open areas; paving or plazas in dense urban areas. Colors are material variations. Rivers, bank trees, roads, signals and vehicles are decoration, not contribution types."
+    "message": "Days with no contributions can show grass, trees, ponds or paving. Colors, rivers, roads and traffic are decorative."
   },
   "legendMissing": {
-    "message": "Dates that have not arrived, and future dates, remain unfilled. They are not zero contributions."
+    "message": "Future dates and dates awaiting data stay empty and do not count as zero."
   },
   "popupOpening": {
     "message": "Opening Contribution City…"
   },
+  "myGitHubProfile": {
+    "message": "My GitHub profile"
+  },
+  "profileUsername": {
+    "message": "GitHub username"
+  },
+  "usernamePlaceholder": {
+    "message": "username"
+  },
+  "profileReadError": {
+    "message": "Could not load the shortcut. Reopen the popup to try again."
+  },
+  "profileLocal": {
+    "message": "Only on this device"
+  },
+  "saveProfile": {
+    "message": "Save"
+  },
+  "openProfile": {
+    "message": "Open profile"
+  },
+  "editProfile": {
+    "message": "Edit"
+  },
+  "removeProfile": {
+    "message": "Remove shortcut"
+  },
+  "profileInvalid": {
+    "message": "Enter a GitHub username of 1–39 letters or digits. Single hyphens are allowed between them."
+  },
+  "profileSaveError": {
+    "message": "Could not update the shortcut. Try again."
+  },
   "popupWrongPage": {
-    "message": "Open a GitHub personal profile with a contribution calendar to change these settings."
+    "message": "On a GitHub profile, you can open City here."
   },
   "popupSiteAccess": {
     "message": "To show the City tab automatically on GitHub profiles, turn on automatic access to github.com in extension details."
@@ -413,7 +488,7 @@
   "authorHitable": {
     "message": "Explore, filter and export tabular data."
   },
-  "authorNavigraph": {
+  "authorBrowseChart": {
     "message": "See and retrace your browsing paths."
   },
   "authorSilentfeed": {
@@ -441,7 +516,7 @@
     "message": "A green return sign takes you back to the city you just visited in this tab."
   },
   "roadHelpOrganizations": {
-    "message": "Billboards along the ring road show organizations from this profile’s bio, profile details, and Organizations list. Each organization appears once. Select a billboard to open its GitHub profile."
+    "message": "Billboards use organizations from the profile’s Bio, details and Organizations list. Up to 16 appear where the ring road has room. Select a sign to open the organization on GitHub."
   },
   "emptyExitLabel": {
     "message": "Exit $1 has no destination. Show how exits work"

@@ -6,8 +6,8 @@ const buildings = [
   ['limestone.webp', 'apartment.webp', 'duplex.webp'],
   ['office-blue.webp', 'office-amber.webp', 'tower-green.webp'],
 ] as const;
-const lotScale = 0.7;
-const modelSeed = Math.floor(Math.random() * 0x100000000);
+// 按档限制屋顶跨行高度，同一日期在刷新后仍是同一房型。
+const heightByLevel = [0, 1, 1.25, 1.55, 1.9];
 type Level = 0 | 1 | 2 | 3 | 4;
 interface Day { cell: HTMLTableCellElement; date: string; column: number; row: number; level: Level }
 
@@ -158,9 +158,8 @@ export function mountMiniatureCalendar(grid: HTMLTableElement) {
     canvas.height = Math.ceil(height * pixelRatio);
     const ctx = canvas.getContext('2d')!;
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    const halfWidth = columnStep * lotScale;
-    const baseOffset = Math.min(columnStep, rowStep) * lotScale / 2;
-    const houses: { x: number; bottom: number; image: HTMLImageElement }[] = [];
+    const baseOffset = Math.min(columnStep, rowStep) * .32;
+    const houses: { x: number; bottom: number; level: Level; image: HTMLImageElement }[] = [];
     for (const [index, day] of days.entries()) {
       const { cell, row, column, level } = day;
       const parity = column % 2;
@@ -171,14 +170,14 @@ export function mountMiniatureCalendar(grid: HTMLTableElement) {
       cell.style.setProperty('--codeyears-y', `${center - (rect.top + rect.height / 2 - top)}px`);
       if (!level) continue;
       const options = buildings[level];
-      const seed = Number(day.date.replaceAll('-', '')) ^ modelSeed;
+      const seed = Number(day.date.replaceAll('-', ''));
       const mixed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
       const image = pictures.get(options[((mixed ^ (mixed >>> 16)) >>> 0) % options.length])!;
-      houses.push({ x, bottom: center + baseOffset, image });
+      houses.push({ x, bottom: center + baseOffset, level, image });
     }
     for (const house of houses.sort((a, b) => a.bottom - b.bottom)) {
       const aspect = house.image.naturalWidth / house.image.naturalHeight;
-      const width = Math.min(2 * halfWidth, Math.min(house.bottom, rowStep * 2.45) * aspect);
+      const width = Math.min(columnStep * 1.08, Math.min(house.bottom, rowStep * heightByLevel[house.level]) * aspect);
       const height = width / aspect;
       ctx.drawImage(house.image, house.x - width / 2, house.bottom - height, width, height);
     }

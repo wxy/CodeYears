@@ -1,7 +1,7 @@
 import type { DailyContribution } from '../data/types';
 import type { RepositoryCreation } from '../data/repository-creations';
 import { planWeeklyCity, type CityParcel, type WeeklyCity } from './city-parcels';
-import type { CityImages, CitySprite } from './city-assets';
+import { spriteAtSize, spriteSamples, type CityImages, type CitySprite } from './city-assets';
 import { selectCityBuilding } from './city-building-style';
 import { createGroundSelector } from './city-ground-style';
 import { planCityRoadNetwork, cityTreeClearsBridges, type CityRoadNetwork } from './city-road-network';
@@ -33,6 +33,10 @@ function paintShareCredit(context:CanvasRenderingContext2D,{x,y,width,height,log
   context.fillStyle=background;context.fill();
   context.shadowColor='transparent';context.lineWidth=1;context.strokeStyle='#e8e7c984';context.stroke();
   context.clip();
+  if(width===height){
+    if(icon)context.drawImage(icon,x,y,width,height);
+    context.restore();return;
+  }
   if(icon)context.drawImage(icon,x+12,y+(height-36)/2,36,36);
   context.textBaseline='middle';context.textAlign='left';
   context.fillStyle='#fff9ea';context.font='700 17px system-ui, sans-serif';
@@ -172,13 +176,7 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
   const prepareSamples=(entries:readonly PlacedItem[])=>{
     for(const p of entries){
       if(p.item.flat||samples.has(p.sprite.canvas))continue;
-      const levels=[p.sprite.canvas];
-      while(Math.max(levels.at(-1)!.width,levels.at(-1)!.height)>32){
-        const source=levels.at(-1)!,small=document.createElement('canvas');
-        small.width=Math.max(1,Math.ceil(source.width/2));small.height=Math.max(1,Math.ceil(source.height/2));
-        const target=small.getContext('2d')!;target.imageSmoothingQuality='high';target.drawImage(source,0,0,small.width,small.height);levels.push(small);
-      }
-      samples.set(p.sprite.canvas,levels);
+      samples.set(p.sprite.canvas,spriteSamples(p.sprite.canvas));
     }
   };
   prepareSamples(placed);
@@ -308,6 +306,10 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
   });
   let returnRoadEnd=1;
   let boards:(DirectionBoard|undefined)[]=[],returnBoard:DirectionBoard|undefined;
+  const releaseSigns=()=>{
+    for(const board of boards)board?.dispose();
+    returnBoard?.dispose();
+  };
   let posters:readonly OrganizationPoster[]=[],organizationBoards:OrganizationBoard[]=[];
   let organizationFrame:CitySprite|undefined;
   type PaintedBoard=Pick<DirectionBoard,'bounds'|'groundX'|'groundY'|'paint'>;
@@ -386,6 +388,7 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
     },
     exitCount:baseExits.length,
     setRoadLabels(labels,returnLabel){
+      releaseSigns();
       returnRoadEnd=returnLabel&&labels[0]?.label ? .5 : 1;
       boards=baseExits.map((road,i)=>{
         const {label,returning}=labels[i]??{label:'',returning:false};
@@ -433,6 +436,16 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
           left:x+plot.left*scale,top:y+plot.top*scale,width:plot.width*scale,height:plot.height*scale,
         })),
       }));
+    },
+    fitSparse(viewport){
+      const buildings=placed.filter(p=>p.item.parcel?.kind==='building');
+      if(!buildings.length||buildings.length>5)return;
+      const left=Math.min(...buildings.map(p=>p.left)),right=Math.max(...buildings.map(p=>p.left+p.width));
+      const top=Math.min(...buildings.map(p=>p.top)),bottom=Math.max(...buildings.map(p=>p.top+p.height));
+      // 给零星楼宇留出邻近街区，分散时不裁掉任何一栋。
+      const scale=Math.min(44,(viewport.width-48)/(right-left+6),(viewport.height-56)/(bottom-top+4));
+      if(scale<=(viewport.zoomBase??1)*fitScale(viewport))return;
+      return {zoom:scale/fitScale(viewport),panX:(minX+maxX-left-right)*scale/2,panY:(minY+maxY-top-bottom)*scale/2};
     },
     fitOverview(viewport,topInset,bottomInset){
       const signs=boardOrder.flatMap(board=>board.bounds?[board.bounds]:[]);
@@ -552,7 +565,7 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
         if(paintGroundTiles){
           paintGroundTiles(land,{left,top,right,bottom},scale);
           // 在整个拼贴层上统一柔化远景，避免单块透明度叠加导致深浅接缝。
-          land.globalAlpha=Math.max(0,.48-scale/160);
+          land.globalAlpha=Math.max(0,.56-scale/140);
           land.fillStyle=groundColor;land.fillRect(left,top,viewport.width/scale,viewport.height/scale);
           land.globalAlpha=1;
         }else if(terrainPattern){
@@ -600,7 +613,7 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
       const paintBoard=(board:PaintedBoard)=>{
         const [left,top]=projection.point(board,0,0);
         context.save();context.setTransform(boardPixels,0,0,boardPixels,left*viewport.dpr,top*viewport.dpr);
-        board.paint(context);context.restore();
+        board.paint(context,boardPixels);context.restore();
       };
       for(const p of placed){
         while(boardIndex<boardOrder.length&&boardOrder[boardIndex].groundY<=p.groundY)paintBoard(boardOrder[boardIndex++]);
@@ -610,16 +623,28 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
         const growth=progressive?1:Math.min(1,level/Math.max(.1,p.groundY-p.top));if(growth<=0)continue;
         context.save();
         if(growth<1){context.beginPath();context.rect(x-1,sy(p.groundY)-(p.groundY-p.top)*scale*growth,w+2,h+2);context.clip();context.globalAlpha=Math.min(1,growth*4)}
-        let source=p.sprite.canvas;
-        const levels=samples.get(p.sprite.canvas)!;
-        for(let i=1;i<levels.length;i++){
-          const sample=levels[i];
-          if(sample.width<w*viewport.dpr||sample.height<h*viewport.dpr)break;
-          source=sample;
-        }
+        const source=spriteAtSize(samples.get(p.sprite.canvas)!,w*viewport.dpr,h*viewport.dpr);
         context.drawImage(source,x,y,w,h);context.restore();
       }
       while(boardIndex<boardOrder.length)paintBoard(boardOrder[boardIndex++]);
+      if(progressive&&layout.districts.length>5&&scale<9){
+        // 路面字缩小时只在每个五年分区的外沿标一次实际年份范围。
+        context.save();context.font='600 11px system-ui,sans-serif';context.textBaseline='middle';
+        let lastX=Infinity,lastY=-Infinity;
+        for(const start of [0,...layout.bandStarts]){
+          const first=layout.districts[start],end=layout.bandStarts.find(i=>i>start)??layout.districts.length;
+          const last=layout.districts[end-1],z=(first.z+last.z+7)/2;
+          const label=first===last?String(first.year):`${first.year}–${last.year}`;
+          const w=Math.ceil(context.measureText(label).width)+12;
+          const x=Math.round(sx(-z/2))-w-6,y=Math.round(sy(z/4))-8;
+          if(x<3||x+w>viewport.width||y<12||y>viewport.height-14||(lastX-x<w+4&&y-lastY<21))continue;
+          context.beginPath();context.roundRect(x,y-9,w,18,5);
+          context.fillStyle='#17392dd9';context.fill();
+          context.fillStyle='#fffce8';context.fillText(label,x+6,y);
+          lastX=x;lastY=y;
+        }
+        context.restore();
+      }
       if(shareCredit?.visible){
         paintShareCredit(context,shareCredit);
         // 把主画布已合成的牌面铺在组织图标上方，屏幕与保存用同一份像素。
@@ -634,6 +659,6 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
       frameKey=nextFrameKey;
       visiblePrefix=prefix;
     },
-    dispose(){clearHighlight();canvas.remove();canvas.width=canvas.height=0;if(background)background.width=background.height=0;ground.width=ground.height=0;detailGround.width=detailGround.height=0;groundPaint.length=0;edges.clear();for(const levels of samples.values())for(const sample of levels.slice(1))sample.width=sample.height=0;samples.clear()},
+    dispose(){releaseSigns();clearHighlight();canvas.remove();canvas.width=canvas.height=0;if(background)background.width=background.height=0;ground.width=ground.height=0;detailGround.width=detailGround.height=0;groundPaint.length=0;edges.clear();for(const levels of samples.values())for(const sample of levels.slice(1))sample.width=sample.height=0;samples.clear()},
   };
 }

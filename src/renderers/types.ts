@@ -46,6 +46,7 @@ export interface LandscapeView {
   buildingAt?(x: number, y: number, viewport: LandscapeViewport): readonly number[] | undefined;
   stepBuilding?(backward: boolean, viewport: LandscapeViewport): {x:number;y:number} | undefined;
   highlightBuilding?(point: {x:number;y:number} | undefined, viewport: LandscapeViewport): void;
+  fitSparse?(viewport:LandscapeViewport):Pick<LandscapeViewport,'zoom'|'panX'|'panY'> | undefined;
   fitOverview?(viewport:LandscapeViewport,topInset:number,bottomInset:number):Pick<LandscapeViewport,'zoom'|'panX'|'panY'> | undefined;
   maxZoom?(viewport: LandscapeViewport): number;
   draw(progress: number, viewport: LandscapeViewport): void;

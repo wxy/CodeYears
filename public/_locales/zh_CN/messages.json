@@ -1,6 +1,6 @@
 {
   "cityCompass": {
-    "message": "地图方向标。右上方为北，左下方为南。"
+    "message": "地图方向标。右上为北，右下为东，左下为南，左上为西。"
   },
   "repositoryCreations": {
     "message": "公开仓库创建记录"
@@ -17,6 +17,36 @@
   "actionTitle": {
     "message": "CodeYears 设置"
   },
+  "updateRelease": {
+    "message": "CodeYears 1.0.1"
+  },
+  "whatsNew": {
+    "message": "本次更新"
+  },
+  "updateProfileTitle": {
+    "message": "一键打开我的主页"
+  },
+  "updateProfileBody": {
+    "message": "保存 GitHub 用户名后，从任意网页都能直达你的主页，随时调整显示设置。用户名仅保存在本机。"
+  },
+  "updateCityTitle": {
+    "message": "在城市里辨认年份和方向"
+  },
+  "updateCityBody": {
+    "message": "选中六年或更多年份，地图会拉远并标出各区年份。白色罗盘与道路对齐，民居前的红信箱标出公开仓库。"
+  },
+  "updateDataTitle": {
+    "message": "减少对 GitHub 的请求"
+  },
+  "updateDataBody": {
+    "message": "查看多年贡献时，多个年份可以一起读取。点击取消，仓库请求也会停止。本次更新没有新增权限。"
+  },
+  "acknowledgeUpdate": {
+    "message": "知道了，进入设置"
+  },
+  "updateSaveError": {
+    "message": "未能清除更新提醒，请重新打开弹窗后再试。"
+  },
   "viewGroup": {
     "message": "贡献展示方式"
   },
@@ -25,6 +55,15 @@
   },
   "contributions": {
     "message": "贡献图"
+  },
+  "reloadCity": {
+    "message": "重新加载城市"
+  },
+  "warnMissingActorId": {
+    "message": "无法确认稳定的 GitHub 账号 ID，本次仅在线读取，不复用缓存。"
+  },
+  "emptyCity": {
+    "message": "这段时间没有贡献建筑。"
   },
   "retry": {
     "message": "重试"
@@ -180,19 +219,19 @@
     "message": "语言偏好保存失败，请重试。"
   },
   "legendLabel": {
-    "message": "City 城市图例"
+    "message": "城市图例"
   },
   "legendHeading": {
-    "message": "读懂这座城 · 每日贡献"
+    "message": "每日贡献与建筑"
   },
   "legendZero": {
-    "message": "自然地块 / 城市铺装"
+    "message": "自然地块或城市铺装"
   },
   "legendBungalow": {
     "message": "平房"
   },
   "legendLowRise": {
-    "message": "低层住宅 / 商住楼"
+    "message": "低层住宅或商住楼"
   },
   "legendApartment": {
     "message": "公寓"
@@ -203,23 +242,59 @@
   "legendTower": {
     "message": "大厦"
   },
+  "legendRepository": {
+    "message": "有红色信箱的院落代表一个公开仓库。点选院落可查看仓库名和创建日期。"
+  },
   "legendLevels": {
-    "message": "按每日真实数量固定分档；同档相邻格可按可用占地融合，一座建筑可包含多个源日期。平房保留单格，不靠放大变成高楼。"
+    "message": "每日贡献数决定建筑类型。同档相邻地块可合并，保留各自的日期和数量。平房只占一格。"
   },
   "legendWonders": {
-    "message": "持续密集贡献的区域可汇成体育馆、剧院或地标公园，每年最多两处。奇观用更大的占地表达贡献密度，完整保留所含日期和数量；地标公园不代表低贡献草地。"
+    "message": "贡献持续密集的区域可建成体育馆、剧院或地标公园，每年最多两处。"
   },
   "legendNature": {
-    "message": "零值地块按周边环境选材：空旷处有草地、树木或池塘，建筑密集处可出现铺装或广场。颜色仅为材质差异；河道、岸树、道路、信号灯和车辆只作装饰，车型不表示贡献类型。"
+    "message": "零贡献地块可出现草地、树木、池塘或广场。材质颜色、河流、道路和车辆只作装饰。"
   },
   "legendMissing": {
-    "message": "尚未返回和未来日期只保留待填充场地，不当作零贡献。"
+    "message": "未来和数据尚未返回的日期留空，不计作零贡献。"
   },
   "popupOpening": {
     "message": "正在打开贡献之城…"
   },
+  "myGitHubProfile": {
+    "message": "我的 GitHub 主页"
+  },
+  "profileUsername": {
+    "message": "GitHub 用户名"
+  },
+  "usernamePlaceholder": {
+    "message": "用户名"
+  },
+  "profileReadError": {
+    "message": "未能读取主页快捷方式，请重新打开弹窗。"
+  },
+  "profileLocal": {
+    "message": "仅保存在本机"
+  },
+  "saveProfile": {
+    "message": "保存"
+  },
+  "openProfile": {
+    "message": "打开主页"
+  },
+  "editProfile": {
+    "message": "编辑"
+  },
+  "removeProfile": {
+    "message": "移除快捷方式"
+  },
+  "profileInvalid": {
+    "message": "请输入 1–39 位 GitHub 用户名。可用英文字母、数字和单个短横线，短横线只能放在中间。"
+  },
+  "profileSaveError": {
+    "message": "主页快捷方式未更新，请重试。"
+  },
   "popupWrongPage": {
-    "message": "请在 GitHub 个人主页的贡献区打开这些设置。"
+    "message": "访问 GitHub 个人主页时，可在这里打开城市。"
   },
   "popupSiteAccess": {
     "message": "要让城市页签随 GitHub 个人主页自动出现，请在扩展详情的「自动允许访问以下网站」下开启 github.com。"
@@ -413,7 +488,7 @@
   "authorHitable": {
     "message": "浏览、筛选和导出表格数据。"
   },
-  "authorNavigraph": {
+  "authorBrowseChart": {
     "message": "查看并追溯浏览路径。"
   },
   "authorSilentfeed": {
@@ -441,7 +516,7 @@
     "message": "绿色返程牌通往你在当前标签页里刚刚来过的城市。"
   },
   "roadHelpOrganizations": {
-    "message": "外环广告牌上的组织来自这个主页的 Bio、资料栏和 Organizations 列表。同一组织只列一次。点广告牌可打开该组织的 GitHub 主页。"
+    "message": "外环广告牌取自主页的 Bio、资料栏和 Organizations 列表。按可用路段最多展示 16 个不同的组织。点广告牌可打开该组织的 GitHub 主页。"
   },
   "emptyExitLabel": {
     "message": "第 $1 个出口尚未连接，查看说明"

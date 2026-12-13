@@ -10,14 +10,14 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXED = {'manifest.json', 'popup.html', 'entry.js', 'content.js', 'landscape.js', 'calendar.js'}
+FIXED = {'manifest.json', 'popup.html', 'entry.js', 'update-worker.js', 'content.js', 'landscape.js', 'calendar.js'}
 CALENDAR_ASSETS = {'cottage.webp', 'garden.webp', 'courtyard.webp', 'terrace.webp', 'mansard.webp', 'clinic.webp',
                    'limestone.webp', 'apartment.webp', 'duplex.webp', 'office-blue.webp', 'office-amber.webp',
                    'tower-green.webp'}
 NOTICES = {'LICENSE', 'THIRD_PARTY_NOTICES.md', 'ASSETS.md', 'PRIVACY.md'}
 SCOPE = ['https://github.com/*']
 ENTRY = [{'matches': SCOPE, 'js': ['entry.js'], 'run_at': 'document_idle'}]
-WAR = [{'resources': ['content.js', 'landscape.js', 'calendar.js', 'chunks/*.js', 'assets/city/*.png',
+WAR = [{'resources': ['content.js', 'landscape.js', 'calendar.js', 'assets/city/*.png',
                       'assets/calendar/*.webp'], 'matches': SCOPE}]
 
 
@@ -56,6 +56,7 @@ def verify(archive, build):
         require(manifest.get('permissions') == ['activeTab', 'scripting', 'storage'], 'permissions changed')
         require(not any(key in manifest for key in ('host_permissions', 'optional_permissions', 'optional_host_permissions')), 'host/optional permissions forbidden')
         require(manifest.get('content_scripts') == ENTRY, 'automatic entry scope changed')
+        require(manifest.get('background') == {'service_worker': 'update-worker.js'}, 'update worker changed')
         require(manifest.get('web_accessible_resources') == WAR, 'resource exposure changed')
         require(manifest.get('content_security_policy') == {'extension_pages': "script-src 'self'; object-src 'none'"}, 'CSP changed')
         require('options_ui' not in manifest and manifest['action'].get('default_popup') == 'popup.html',
@@ -64,6 +65,8 @@ def verify(archive, build):
         require(manifest.get('default_locale') == 'en', 'expected English fallback locale')
         catalogs = [read_json(ROOT / f'public/_locales/{locale}/messages.json') for locale in ('en', 'zh_CN')]
         require(catalogs[0] and catalogs[0].keys() == catalogs[1].keys(), 'locale keys differ')
+        require(all(c['updateRelease']['message'] == f'CodeYears {version}' for c in catalogs),
+                'update notes must match the packaged version in each language')
         for key in catalogs[0]:
             messages = [catalog[key]['message'] for catalog in catalogs]
             require(all(isinstance(message, str) and message for message in messages), f'empty locale message: {key}')
@@ -84,13 +87,17 @@ def verify(archive, build):
         sprites = read_json(ROOT / 'src/renderers/city-baked-catalog.json')
         runtime = ROOT / 'public/assets/city-runtime'
         require({p.name for p in runtime.glob('*.png')} == {sprite['file'] for sprite in sprites.values()}, 'baked catalog/image inventory mismatch')
-        for path in runtime.glob('*.png'):
-            name = 'assets/city/' + path.name
+        preview = set(read_json(ROOT / 'scripts/city-preview-only.json'))
+        require(preview <= sprites.keys(), 'preview asset missing from baked catalog')
+        for key, sprite in sprites.items():
+            if key in preview:
+                continue
+            name = 'assets/city/' + sprite['file']
             expected[name] = build / name
         require({p.name for p in (ROOT / 'public/assets/calendar').iterdir()} == CALENDAR_ASSETS,
                 'miniature calendar asset inventory mismatch')
         expected.update((f'assets/calendar/{name}', build / 'assets/calendar' / name) for name in CALENDAR_ASSETS)
-        for pattern in ('assets/popup-*.js', 'assets/shared-*.js', 'chunks/*.js'):
+        for pattern in ('assets/popup-*.js', 'assets/shared-*.js'):
             paths = list(build.glob(pattern))
             require(paths or pattern == 'assets/shared-*.js', f'build missing {pattern}')
             expected.update((p.relative_to(build).as_posix(), p) for p in paths)
@@ -118,8 +125,9 @@ def verify(archive, build):
                     reference(name, target, not target.startswith('.'))
                 for target in re.findall(r'''(?:src|href)=["']([^"']+)["']|url\(["']?([^\s)'";]+)''', text):
                     target = target[0] or target[1]
-                    if name == 'popup.html' and target.startswith('#'):
-                        require(f'id="{target[1:]}"' in text, f'missing popup section: {target}')
+                    # Popup links and inline SVG references can point to local IDs.
+                    if name in ('popup.html', 'content.js') and target.startswith('#'):
+                        require(f'id="{target[1:]}"' in text, f'missing fragment in {name}: {target}')
                         continue
                     if name == 'popup.html' and target in {
                         'https://xingyu.wang/',
@@ -128,7 +136,7 @@ def verify(archive, build):
                         'https://github.com/wxy/CodeYears',
                         'https://github.com/wxy/CodeYears/issues',
                         'https://chromewebstore.google.com/detail/hitable/gepfjnfkjimhdfemijfnnpefdpocldpc',
-                        'https://chromewebstore.google.com/detail/navigraph/jfjgdldpgmnhclffkkcnbhleijeopkhi',
+                        'https://chromewebstore.google.com/detail/browsechart-%E2%80%94-visualize-y/jfjgdldpgmnhclffkkcnbhleijeopkhi',
                         'https://chromewebstore.google.com/detail/silentfeed/pieiedlagbmcnooloibhigmidpakneca',
                         'https://chromewebstore.google.com/detail/ai-pulse/dpacojibmleehcmmkcabnbgeadofkkpe',
                     }:
