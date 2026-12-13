@@ -1,4 +1,4 @@
-import type { GitHubPageContext } from '../platform/github/types';
+import { isGitHubLogin, type GitHubPageContext } from '../platform/github/types';
 import { isCityUrl } from './city-url';
 
 // 已打开的标签页可能仍持有旧版保存的 town 站点。
@@ -7,7 +7,6 @@ interface CityJourney { viewer:string; target:string; trail:CityStop[] }
 const PENDING='codeyears:journey:arrival';
 // GitHub 初始化会重写 history.state；浏览器的历史项 key 不随之变化。
 const entryKey=()=>`codeyears:journey:entry:${window.navigation.currentEntry!.key}`;
-const loginPattern=/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i;
 const viewerKey=(context:GitHubPageContext)=>context.viewer.state==='unknown'?undefined:context.viewer.identity.kind==='signed-out'?'signed-out':`user:${context.viewer.identity.login.toLowerCase()}`;
 
 /** 会话存储是边界；只接受同一访问者、当前目的城市的路径。 */
@@ -15,7 +14,7 @@ function decode(value:unknown,context:GitHubPageContext):CityJourney|undefined {
   if(!value||typeof value!=='object')return;
   const journey=value as CityJourney;
   if(journey.viewer!==viewerKey(context)||journey.target!==context.profileLogin.toLowerCase()||!Array.isArray(journey.trail)||
-    journey.trail.some(stop=>!stop||typeof stop.login!=='string'||!loginPattern.test(stop.login)||(stop.map!=='city'&&stop.map!=='town')))return;
+    journey.trail.some(stop=>!stop||!isGitHubLogin(stop.login)||(stop.map!=='city'&&stop.map!=='town')))return;
   return journey;
 }
 

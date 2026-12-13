@@ -1,6 +1,7 @@
 import { appearancePreference, readAppearanceSettings, saveAppearance, saveCityVisibility, type Appearance } from './appearance';
 import { localize, text, type MessageKey } from './i18n';
 import { languagePreference, readLanguagePreference, resolveLanguage, saveLanguagePreference, type LanguagePreference } from './language';
+import { isGitHubLogin } from '../platform/github/types';
 
 const main = document.querySelector<HTMLElement>('main')!;
 const settings = document.querySelector<HTMLElement>('#settings')!;
@@ -12,6 +13,15 @@ const citySettings = document.querySelector<HTMLFieldSetElement>('#city-settings
 const cityVisibility = document.querySelector<HTMLInputElement>('#show-city')!;
 const languageSelect = document.querySelector<HTMLSelectElement>('#language')!;
 const openButton = document.querySelector<HTMLButtonElement>('#open-city')!;
+const profileSettings = document.querySelector<HTMLFieldSetElement>('#profile-settings')!;
+const profileForm = document.querySelector<HTMLFormElement>('#profile-form')!;
+const profileInput = document.querySelector<HTMLInputElement>('#profile-login')!;
+const savedProfile = document.querySelector<HTMLElement>('#profile-saved')!;
+const profileLink = document.querySelector<HTMLAnchorElement>('#open-profile')!;
+const profileName = document.querySelector<HTMLElement>('#profile-name')!;
+const editProfile = document.querySelector<HTMLButtonElement>('#edit-profile')!;
+const cancelProfile = document.querySelector<HTMLButtonElement>('#cancel-profile')!;
+const removeProfile = document.querySelector<HTMLButtonElement>('#remove-profile')!;
 const profileHint = document.querySelector<HTMLElement>('#profile-required')!;
 const siteAccessHint = document.querySelector<HTMLElement>('#site-access-hint')!;
 const extensionDetails = document.querySelector<HTMLButtonElement>('#extension-details')!;
@@ -21,6 +31,9 @@ const englishProductUrl = productSite.href;
 const versionLabel = document.querySelector<HTMLElement>('#version')!;
 const version = chrome.runtime.getManifest().version;
 const gitHubOrigin = 'https://github.com';
+// 只用于弹窗快捷链接。访问者身份及当前城市仍由实际页面提供。
+const profileKey = 'codeyears:ui:profile-login';
+let savedLogin = '';
 let appearance: Appearance = 'native';
 let showCity = true;
 let preference: LanguagePreference = 'auto';
@@ -57,8 +70,10 @@ function render() {
   versionLabel.textContent = `v${version}`;
   versionLabel.title = text(language, 'version', [version]);
   languageSelect.value = preference;
+  profileInput.placeholder = text(language, 'usernamePlaceholder');
   cityVisibility.checked = showCity;
-  openButton.hidden = !showCity;
+  openButton.hidden = !showCity || !profileTarget;
+  profileHint.hidden = !showCity || Boolean(profileTarget);
   for (const input of modes.querySelectorAll('input')) input.checked = input.value === appearance;
   renderPane();
 }
@@ -80,8 +95,65 @@ function show(key: MessageKey, control: HTMLElement, error = false) {
 }
 
 function setBusy(busy: boolean) {
-  citySettings.disabled = modes.disabled = languageSelect.disabled = busy || !profileTarget;
+  profileSettings.disabled = citySettings.disabled = modes.disabled = languageSelect.disabled = busy;
 }
+
+function showProfile(editing = false) {
+  profileForm.hidden = Boolean(savedLogin) && !editing;
+  savedProfile.hidden = !profileForm.hidden;
+  cancelProfile.hidden = removeProfile.hidden = !savedLogin;
+  profileInput.value = savedLogin;
+  profileInput.removeAttribute('aria-invalid');
+  profileName.textContent = savedLogin ? '@' + savedLogin : '';
+  if (savedLogin) {
+    profileLink.href = `${gitHubOrigin}/${savedLogin}`;
+    profileLink.title = profileLink.href;
+  } else {
+    profileLink.removeAttribute('href');
+    profileLink.removeAttribute('title');
+  }
+  status.textContent = '';
+}
+
+editProfile.addEventListener('click', () => {
+  showProfile(true);
+  profileInput.select();
+});
+cancelProfile.addEventListener('click', () => {
+  showProfile();
+  editProfile.focus();
+});
+profileInput.addEventListener('input', () => {
+  profileInput.removeAttribute('aria-invalid');
+  status.textContent = '';
+});
+
+async function updateProfile(login: string) {
+  setBusy(true);
+  try {
+    if (login) await chrome.storage.local.set({ [profileKey]: login });
+    else await chrome.storage.local.remove(profileKey);
+    savedLogin = login;
+    showProfile();
+  } catch {
+    show('profileSaveError', profileInput, true);
+  } finally {
+    setBusy(false);
+    (profileForm.hidden ? profileLink : profileInput).focus();
+  }
+}
+profileForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const login = profileInput.value.trim().replace(/^@/, '');
+  if (!isGitHubLogin(login)) {
+    profileInput.setAttribute('aria-invalid', 'true');
+    show('profileInvalid', profileInput, true);
+    profileInput.focus();
+    return;
+  }
+  void updateProfile(login);
+});
+removeProfile.addEventListener('click', () => void updateProfile(''));
 
 async function save(change: () => Promise<void>, control: HTMLElement, error: MessageKey) {
   setBusy(true);
@@ -147,15 +219,18 @@ extensionDetails.addEventListener('click', () => {
 
 // The current tab can be accessible via activeTab even if automatic site access is off.
 const hasGitHubAccess = chrome.permissions.contains({ origins: [`${gitHubOrigin}/*`] });
-void Promise.all([readAppearanceSettings(), readLanguagePreference(), findActiveProfile(), hasGitHubAccess]).then(([stored, savedLanguage, target, allowed]) => {
+const shortcut = chrome.storage.local.get(profileKey).catch(() => null);
+void Promise.all([readAppearanceSettings(), readLanguagePreference(), findActiveProfile(), hasGitHubAccess, shortcut]).then(([stored, savedLanguage, target, allowed, profile]) => {
   appearance = stored.appearance;
   showCity = stored.showCity;
   preference = savedLanguage;
   profileTarget = target;
+  const login = profile?.[profileKey];
+  savedLogin = isGitHubLogin(login) ? login : '';
+  showProfile();
   render();
-  profileHint.hidden = Boolean(profileTarget);
   siteAccessHint.hidden = allowed;
-  settings.toggleAttribute('data-locked', !profileTarget);
   main.hidden = false;
   setBusy(false);
+  if (!profile) show('profileReadError', profileInput, true);
 });

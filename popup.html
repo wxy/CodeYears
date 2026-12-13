@@ -23,29 +23,41 @@
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
-      body { margin: 0; inline-size: 350px; }
+      body { margin: 0; inline-size: 350px; font: inherit; }
       main { padding: 16px; }
       h1 { margin: 0 0 14px; font-size: 19px; letter-spacing: -.02em; }
-      #profile-required, #site-access-hint { margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+      #site-access-hint { margin: 12px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
       #site-access-hint p { margin: 0 0 6px; }
       #extension-details { min-block-size: 28px; color: var(--accent); }
       fieldset { margin: 0; min-inline-size: 0; padding: 0; border: 0; }
-      #appearance, .language { margin-block-start: 14px; }
+      #city-settings, #appearance, .language { margin-block-start: 14px; }
       legend { padding: 0; margin-block-end: 6px; font-weight: 600; }
-      #city-settings legend { font-size: 15px; }
+      #profile-settings legend, #city-settings legend { font-size: 15px; }
+      .profile-row, .profile-actions, #open-profile { display: flex; align-items: center; gap: 8px; }
+      .profile-input { flex: 1; min-width: 0; min-block-size: 34px; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; color: var(--muted); }
+      .profile-input:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+      #profile-login { min-width: 0; flex: 1; font: inherit; color: var(--ink); background: transparent; padding: 0; border: 0; outline: none; }
+      #profile-login::placeholder { color: var(--muted); }
+      #edit-profile { min-block-size: 34px; }
+      .profile-actions, #profile-required { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+      .profile-actions span { margin-inline-end: auto; }
+      .profile-actions button { border: 0; padding: 3px; color: var(--accent); }
+      .profile-actions button:hover { text-decoration: underline; }
+      #open-profile { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 6px; text-decoration: none; white-space: nowrap; }
+      #profile-name { text-overflow: ellipsis; overflow: hidden; margin-inline-end: auto; }
+      #open-profile:hover strong { text-decoration: underline; }
       .city-row, .language, .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
       .setting-row { min-block-size: 36px; padding: 6px 10px; cursor: pointer; }
       .setting-row input { margin: 0; accent-color: var(--accent); }
-      .city-row .setting-row { min-block-size: 44px; padding-inline-start: 0; }
+      .city-row .setting-row { min-block-size: 36px; padding-inline: 0; }
+      .city-row:has(#open-city[hidden]) .setting-row { flex: 1; }
       .settings-list, .extension-list { border: 1px solid var(--line); border-radius: 8px; }
       .settings-list > label + label, .extension-list > li + li { border-block-start: 1px solid var(--line); }
       .language { font-weight: 600; }
       select, button { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: var(--surface); }
       button { cursor: pointer; }
-      #open-city { min-block-size: 32px; border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; padding-inline: 12px; }
-      #open-city:active:not(:disabled) { filter: brightness(.92); }
-      #settings[data-locked] :is(fieldset, .language) { opacity: .55; }
-      #settings[data-locked] #open-city { border-color: var(--line); background: var(--surface); color: var(--muted); }
+      #open-city, #save-profile, #open-profile { min-block-size: 34px; border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; padding-inline: 12px; }
+      button:active:not(:disabled), #open-profile:active { filter: brightness(.92); }
       fieldset:disabled .setting-row, button:disabled, select:disabled { cursor: default; }
       :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       output { display: block; color: var(--accent); }
@@ -70,7 +82,30 @@
     <main hidden>
       <section id="settings" aria-labelledby="settings-heading">
         <h1 id="settings-heading" data-i18n="settingsTitle"></h1>
-        <p id="profile-required" data-i18n="popupWrongPage" hidden></p>
+        <fieldset id="profile-settings" disabled>
+          <legend data-i18n="myGitHubProfile"></legend>
+          <div class="profile-row" id="profile-saved" hidden>
+            <a id="open-profile" target="_blank" rel="noopener noreferrer">
+              <strong id="profile-name"></strong>
+              <span data-i18n="openProfile"></span><span aria-hidden="true">↗</span>
+            </a>
+            <button id="edit-profile" type="button" data-i18n="editProfile"></button>
+          </div>
+          <form id="profile-form" autocomplete="off">
+            <div class="profile-row">
+              <label class="profile-input">
+                <span aria-hidden="true">github.com/</span>
+                <input id="profile-login" type="text" data-i18n-label="profileUsername" autocapitalize="none" spellcheck="false" aria-describedby="profile-local" />
+              </label>
+              <button id="save-profile" type="submit" data-i18n="saveProfile"></button>
+            </div>
+            <div class="profile-actions">
+              <span id="profile-local" data-i18n="profileLocal"></span>
+              <button id="remove-profile" type="button" data-i18n="removeProfile" hidden></button>
+              <button id="cancel-profile" type="button" data-i18n="cancel" hidden></button>
+            </div>
+          </form>
+        </fieldset>
         <div id="site-access-hint" hidden>
           <p data-i18n="popupSiteAccess"></p>
           <button id="extension-details" type="button" data-i18n="popupExtensionDetails"></button>
@@ -84,6 +119,7 @@
             </label>
             <button id="open-city" type="button" data-i18n="openCityShortcut"></button>
           </div>
+          <p id="profile-required" data-i18n="popupWrongPage" hidden></p>
         </fieldset>
         <fieldset id="appearance" disabled>
           <legend data-i18n="calendarAppearance"></legend>

@@ -230,8 +230,41 @@
   "popupOpening": {
     "message": "正在打开贡献之城…"
   },
+  "myGitHubProfile": {
+    "message": "我的 GitHub 主页"
+  },
+  "profileUsername": {
+    "message": "GitHub 用户名"
+  },
+  "usernamePlaceholder": {
+    "message": "用户名"
+  },
+  "profileReadError": {
+    "message": "未能读取主页快捷方式，请重新打开弹窗。"
+  },
+  "profileLocal": {
+    "message": "仅保存在本机"
+  },
+  "saveProfile": {
+    "message": "保存"
+  },
+  "openProfile": {
+    "message": "打开主页"
+  },
+  "editProfile": {
+    "message": "编辑"
+  },
+  "removeProfile": {
+    "message": "移除快捷方式"
+  },
+  "profileInvalid": {
+    "message": "请输入 1–39 位 GitHub 用户名。可用英文字母、数字和单个短横线，短横线只能放在中间。"
+  },
+  "profileSaveError": {
+    "message": "主页快捷方式未更新，请重试。"
+  },
   "popupWrongPage": {
-    "message": "请在 GitHub 个人主页的贡献区打开这些设置。"
+    "message": "访问 GitHub 个人主页时，可在这里打开城市。"
   },
   "popupSiteAccess": {
     "message": "要让城市页签随 GitHub 个人主页自动出现，请在扩展详情的「自动允许访问以下网站」下开启 github.com。"

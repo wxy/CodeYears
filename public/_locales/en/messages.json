@@ -230,8 +230,41 @@
   "popupOpening": {
     "message": "Opening Contribution City…"
   },
+  "myGitHubProfile": {
+    "message": "My GitHub profile"
+  },
+  "profileUsername": {
+    "message": "GitHub username"
+  },
+  "usernamePlaceholder": {
+    "message": "username"
+  },
+  "profileReadError": {
+    "message": "Could not load the shortcut. Reopen the popup to try again."
+  },
+  "profileLocal": {
+    "message": "Only on this device"
+  },
+  "saveProfile": {
+    "message": "Save"
+  },
+  "openProfile": {
+    "message": "Open profile"
+  },
+  "editProfile": {
+    "message": "Edit"
+  },
+  "removeProfile": {
+    "message": "Remove shortcut"
+  },
+  "profileInvalid": {
+    "message": "Enter a GitHub username of 1–39 letters or digits. Single hyphens are allowed between them."
+  },
+  "profileSaveError": {
+    "message": "Could not update the shortcut. Try again."
+  },
   "popupWrongPage": {
-    "message": "Open a GitHub personal profile with a contribution calendar to change these settings."
+    "message": "On a GitHub profile, you can open City here."
   },
   "popupSiteAccess": {
     "message": "To show the City tab automatically on GitHub profiles, turn on automatic access to github.com in extension details."

@@ -1,5 +1,9 @@
 import type { CacheViewer, ViewerIdentity } from "../../cache/types";
 
+export function isGitHubLogin(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i.test(value);
+}
+
 /** 主页所有者与登录访问者是两个独立身份。 */
 export interface GitHubPageContext {
   readonly profileLogin: string;
