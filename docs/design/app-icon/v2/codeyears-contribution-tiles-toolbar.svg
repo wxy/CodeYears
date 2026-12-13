@@ -65,7 +65,7 @@
   </defs>
   <g clip-path="url(#edge)">
     <rect x="1" y="1" width="158" height="158" rx="35" fill="url(#ground)" stroke-width="1.35" stroke-opacity=".48" />
-    <g transform="translate(80 80) scale(1.10) translate(-80 -80)">
+    <g transform="translate(80 80) scale(1.39) translate(-80 -80)">
       <polygon points="80.00,127.25 25.82,99.38 25.82,104.38 80.00,132.25" fill="url(#deck-front)" />
       <polygon points="134.18,99.38 80.00,127.25 80.00,132.25 134.18,104.38" fill="url(#deck-side)" />
       <polygon points="80.00,71.52 134.18,99.38 80.00,127.25 25.82,99.38" fill="url(#deck)" />

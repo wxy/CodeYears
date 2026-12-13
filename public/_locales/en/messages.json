@@ -192,16 +192,16 @@
     "message": "City legend"
   },
   "legendHeading": {
-    "message": "Read your city · Daily contributions"
+    "message": "Daily contributions and buildings"
   },
   "legendZero": {
-    "message": "Nature / urban paving"
+    "message": "Nature or paving"
   },
   "legendBungalow": {
     "message": "Single-storey homes"
   },
   "legendLowRise": {
-    "message": "Low-rise homes / shops"
+    "message": "Low-rise homes or shops"
   },
   "legendApartment": {
     "message": "Apartments"
@@ -212,17 +212,20 @@
   "legendTower": {
     "message": "Towers"
   },
+  "legendRepository": {
+    "message": "Each courtyard with a red mailbox marks a public repository. Select it to see the name and creation date."
+  },
   "legendLevels": {
-    "message": "Fixed levels use real daily counts. Adjacent cells in the same level may merge into supported footprints, so one building can represent several dates. Single-storey homes stay on single cells."
+    "message": "Daily counts determine building types. Adjacent plots in the same range can merge and keep all dates and counts. Single-storey homes occupy one plot each."
   },
   "legendWonders": {
-    "message": "Sustained dense contributions can become a stadium, theater or landmark park, with up to two wonders per year. Their larger footprints represent density and preserve every date and count. A landmark park is not a low-contribution grass tile."
+    "message": "Sustained high activity can create a stadium, theater or landmark park, up to two per year."
   },
   "legendNature": {
-    "message": "Zero-count tiles follow their surroundings: grass, trees or ponds in open areas; paving or plazas in dense urban areas. Colors are material variations. Rivers, bank trees, roads, signals and vehicles are decoration, not contribution types."
+    "message": "Days with no contributions can show grass, trees, ponds or paving. Colors, rivers, roads and traffic are decorative."
   },
   "legendMissing": {
-    "message": "Dates that have not arrived, and future dates, remain unfilled. They are not zero contributions."
+    "message": "Future dates and dates awaiting data stay empty and do not count as zero."
   },
   "popupOpening": {
     "message": "Opening Contribution City…"

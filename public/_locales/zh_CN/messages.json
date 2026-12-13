@@ -189,19 +189,19 @@
     "message": "语言偏好保存失败，请重试。"
   },
   "legendLabel": {
-    "message": "City 城市图例"
+    "message": "城市图例"
   },
   "legendHeading": {
-    "message": "读懂这座城 · 每日贡献"
+    "message": "每日贡献与建筑"
   },
   "legendZero": {
-    "message": "自然地块 / 城市铺装"
+    "message": "自然地块或城市铺装"
   },
   "legendBungalow": {
     "message": "平房"
   },
   "legendLowRise": {
-    "message": "低层住宅 / 商住楼"
+    "message": "低层住宅或商住楼"
   },
   "legendApartment": {
     "message": "公寓"
@@ -212,17 +212,20 @@
   "legendTower": {
     "message": "大厦"
   },
+  "legendRepository": {
+    "message": "有红色信箱的院落代表一个公开仓库。点选院落可查看仓库名和创建日期。"
+  },
   "legendLevels": {
-    "message": "按每日真实数量固定分档；同档相邻格可按可用占地融合，一座建筑可包含多个源日期。平房保留单格，不靠放大变成高楼。"
+    "message": "每日贡献数决定建筑类型。同档相邻地块可合并，保留各自的日期和数量。平房只占一格。"
   },
   "legendWonders": {
-    "message": "持续密集贡献的区域可汇成体育馆、剧院或地标公园，每年最多两处。奇观用更大的占地表达贡献密度，完整保留所含日期和数量；地标公园不代表低贡献草地。"
+    "message": "贡献持续密集的区域可建成体育馆、剧院或地标公园，每年最多两处。"
   },
   "legendNature": {
-    "message": "零值地块按周边环境选材：空旷处有草地、树木或池塘，建筑密集处可出现铺装或广场。颜色仅为材质差异；河道、岸树、道路、信号灯和车辆只作装饰，车型不表示贡献类型。"
+    "message": "零贡献地块可出现草地、树木、池塘或广场。材质颜色、河流、道路和车辆只作装饰。"
   },
   "legendMissing": {
-    "message": "尚未返回和未来日期只保留待填充场地，不当作零贡献。"
+    "message": "未来和数据尚未返回的日期留空，不计作零贡献。"
   },
   "popupOpening": {
     "message": "正在打开贡献之城…"

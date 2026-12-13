@@ -1219,5 +1219,16 @@
     "nativeDepth": 0.5,
     "baselineHeight": 3.192819277108434,
     "sampleId": "organization-billboard"
+  },
+  "repository-mailbox": {
+    "file": "repository-mailbox.png",
+    "left": -0.33,
+    "top": -0.62,
+    "width": 0.7013888888888888,
+    "height": 1,
+    "nativeWidth": 1,
+    "nativeDepth": 1,
+    "baselineHeight": 0.62,
+    "sampleId": "repository-mailbox"
   }
 }

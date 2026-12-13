@@ -1,7 +1,7 @@
 import type { DailyContribution } from '../data/types';
 import type { RepositoryCreation } from '../data/repository-creations';
 import { planWeeklyCity, type CityParcel, type WeeklyCity } from './city-parcels';
-import type { CityImages, CitySprite } from './city-assets';
+import { spriteAtSize, spriteSamples, type CityImages, type CitySprite } from './city-assets';
 import { selectCityBuilding } from './city-building-style';
 import { createGroundSelector } from './city-ground-style';
 import { planCityRoadNetwork, cityTreeClearsBridges, type CityRoadNetwork } from './city-road-network';
@@ -176,13 +176,7 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
   const prepareSamples=(entries:readonly PlacedItem[])=>{
     for(const p of entries){
       if(p.item.flat||samples.has(p.sprite.canvas))continue;
-      const levels=[p.sprite.canvas];
-      while(Math.max(levels.at(-1)!.width,levels.at(-1)!.height)>32){
-        const source=levels.at(-1)!,small=document.createElement('canvas');
-        small.width=Math.max(1,Math.ceil(source.width/2));small.height=Math.max(1,Math.ceil(source.height/2));
-        const target=small.getContext('2d')!;target.imageSmoothingQuality='high';target.drawImage(source,0,0,small.width,small.height);levels.push(small);
-      }
-      samples.set(p.sprite.canvas,levels);
+      samples.set(p.sprite.canvas,spriteSamples(p.sprite.canvas));
     }
   };
   prepareSamples(placed);
@@ -312,6 +306,10 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
   });
   let returnRoadEnd=1;
   let boards:(DirectionBoard|undefined)[]=[],returnBoard:DirectionBoard|undefined;
+  const releaseSigns=()=>{
+    for(const board of boards)board?.dispose();
+    returnBoard?.dispose();
+  };
   let posters:readonly OrganizationPoster[]=[],organizationBoards:OrganizationBoard[]=[];
   let organizationFrame:CitySprite|undefined;
   type PaintedBoard=Pick<DirectionBoard,'bounds'|'groundX'|'groundY'|'paint'>;
@@ -390,6 +388,7 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
     },
     exitCount:baseExits.length,
     setRoadLabels(labels,returnLabel){
+      releaseSigns();
       returnRoadEnd=returnLabel&&labels[0]?.label ? .5 : 1;
       boards=baseExits.map((road,i)=>{
         const {label,returning}=labels[i]??{label:'',returning:false};
@@ -614,7 +613,7 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
       const paintBoard=(board:PaintedBoard)=>{
         const [left,top]=projection.point(board,0,0);
         context.save();context.setTransform(boardPixels,0,0,boardPixels,left*viewport.dpr,top*viewport.dpr);
-        board.paint(context);context.restore();
+        board.paint(context,boardPixels);context.restore();
       };
       for(const p of placed){
         while(boardIndex<boardOrder.length&&boardOrder[boardIndex].groundY<=p.groundY)paintBoard(boardOrder[boardIndex++]);
@@ -624,13 +623,7 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
         const growth=progressive?1:Math.min(1,level/Math.max(.1,p.groundY-p.top));if(growth<=0)continue;
         context.save();
         if(growth<1){context.beginPath();context.rect(x-1,sy(p.groundY)-(p.groundY-p.top)*scale*growth,w+2,h+2);context.clip();context.globalAlpha=Math.min(1,growth*4)}
-        let source=p.sprite.canvas;
-        const levels=samples.get(p.sprite.canvas)!;
-        for(let i=1;i<levels.length;i++){
-          const sample=levels[i];
-          if(sample.width<w*viewport.dpr||sample.height<h*viewport.dpr)break;
-          source=sample;
-        }
+        const source=spriteAtSize(samples.get(p.sprite.canvas)!,w*viewport.dpr,h*viewport.dpr);
         context.drawImage(source,x,y,w,h);context.restore();
       }
       while(boardIndex<boardOrder.length)paintBoard(boardOrder[boardIndex++]);
@@ -666,6 +659,6 @@ export function createCityView(scene:CityScene,images:CityImages,previouslyRevea
       frameKey=nextFrameKey;
       visiblePrefix=prefix;
     },
-    dispose(){clearHighlight();canvas.remove();canvas.width=canvas.height=0;if(background)background.width=background.height=0;ground.width=ground.height=0;detailGround.width=detailGround.height=0;groundPaint.length=0;edges.clear();for(const levels of samples.values())for(const sample of levels.slice(1))sample.width=sample.height=0;samples.clear()},
+    dispose(){releaseSigns();clearHighlight();canvas.remove();canvas.width=canvas.height=0;if(background)background.width=background.height=0;ground.width=ground.height=0;detailGround.width=detailGround.height=0;groundPaint.length=0;edges.clear();for(const levels of samples.values())for(const sample of levels.slice(1))sample.width=sample.height=0;samples.clear()},
   };
 }

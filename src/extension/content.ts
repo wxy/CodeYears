@@ -54,15 +54,13 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       .scene-wrap { position:relative; height:340px; min-height:260px; }
       #scene { position:relative; width:100%; height:100%; background:transparent; }
       #scene:focus-visible { outline:3px solid #268f80; outline-offset:-3px; border-radius:6px; }
-      .compass { position:absolute; z-index:1; top:10px; left:10px; width:56px; height:56px; color:#fff; pointer-events:none; }
-      /* The map projects north (negative Z) toward the upper right at 26.565° above horizontal. */
-      .compass > svg { display:block; width:100%; height:100%; fill:currentColor; rotate:63.435deg; transform-origin:center; }
-      .compass text { font:600 10px system-ui,sans-serif; text-anchor:middle; dominant-baseline:central; }
+      .compass { position:absolute; z-index:1; top:10px; left:10px; width:56px; height:56px; pointer-events:none; }
+      .compass > svg { display:block; width:100%; height:100%; filter:drop-shadow(0 1px 2px #34251455); }
+      .compass text { font:bold 20px Georgia,serif; fill:#382d20; text-anchor:middle; dominant-baseline:central; }
       .repository-sites { position:absolute; z-index:2; inset:0; overflow:hidden; pointer-events:none; }
       .repository-site { position:absolute; pointer-events:none; }
       .repository-site[data-open] { pointer-events:auto; }
       .repository-site button { position:relative; display:block; width:100%; height:100%; border:0; padding:0; background:transparent; pointer-events:none; }
-      .repository-site button::after { content:""; position:absolute; right:0; bottom:0; width:clamp(5px,32%,11px); height:clamp(4px,22%,8px); pointer-events:none; }
       .repository-site[data-open] button { background:#ffdf8c44; outline:2px solid #ffe598; outline-offset:2px; }
       .repository-site button:active { transform:none; }
       .repository-house { position:absolute; pointer-events:auto; cursor:pointer; }
@@ -126,12 +124,30 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       <div id="expanded-controls"></div>
       <div class="scene-wrap"><div id="scene" tabindex="0" role="region" data-i18n-label="canvasKeyboardLabel"></div>
         <div class="compass" role="img" data-i18n-label="cityCompass" hidden>
-          <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
-            <circle cx="28" cy="28" r="17" fill="#163d35" fill-opacity=".7" stroke="#f3ffed" stroke-width="1.2"/>
-            <path d="M12 28h5m22 0h5M28 39v4" stroke="#edf7ea" stroke-width="2"/>
-            <path d="M28 13 20 35 28 31Z" fill="#fffbe4"/>
-            <path d="M28 13 36 35 28 31Z" fill="#7de6bf"/>
-            <text x="28" y="7">N</text><text x="28" y="49">S</text>
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="brass" x2=".45" y2="1">
+                <stop stop-color="#fff1bd"/><stop offset=".36" stop-color="#d4a55e"/>
+                <stop offset=".74" stop-color="#936535"/><stop offset="1" stop-color="#f4d693"/>
+              </linearGradient>
+              <radialGradient id="dial">
+                <stop stop-color="#fff8d9"/><stop offset=".82" stop-color="#f7e7be"/><stop offset="1" stop-color="#d8b980"/>
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="57" fill="url(#brass)" stroke="#63472b" stroke-width="2"/>
+            <circle cx="60" cy="60" r="51" fill="url(#dial)" stroke="#344b46" stroke-width="4"/>
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#80572d" stroke-width="4" pathLength="48" stroke-dasharray=".24 .76"/>
+            <!-- 负 Z 轴投影向右上，只有表针随投影旋转。 -->
+            <g transform="rotate(63.435 60 60)">
+              <path d="M20 60 60 52 100 60 60 68Z" fill="#ae8247"/>
+              <path d="M20 60 60 52 100 60Z" fill="#ebcd8c"/>
+              <path d="M60 33 69 60 60 87 51 60Z" fill="#2f5953" stroke="#684626" stroke-width="2"/>
+              <path d="M60 33 69 60H51Z" fill="#a33522"/>
+              <path d="M60 33V60H51Z" fill="#ec6a3b"/>
+              <path d="M60 87V60H51Z" fill="#75a69a"/>
+              <circle cx="60" cy="60" r="7" fill="url(#brass)" stroke="#624023" stroke-width="2"/>
+            </g>
+            <text x="94" y="43">N</text><text x="26" y="77">S</text>
           </svg>
         </div>
         <div id="road-returns" hidden></div>
@@ -147,7 +163,7 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
     :host { display:block; width:100%; min-width:0; container-type:inline-size; }
     .bar { padding:0; gap:6px; }
     @container (max-width:520px) {
-      .summary { order:1; flex-basis:100%; }
+      .summary { order:1; flex-basis:100%; text-wrap:balance; }
       .summary:empty { display:none; }
     }
     .year-range select { padding:4px 6px; }
