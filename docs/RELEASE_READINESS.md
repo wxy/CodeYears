@@ -1,5 +1,12 @@
 # City 发布准备记录
 
+## 1.0.1 候选 · 2026-12-13
+
+[1.0.0](https://github.com/wxy/CodeYears/releases/tag/v1.0.0) 为本轮基线。1.0.1 已准备可上传 ZIP、校验值、[中英版本说明](releases/v1.0.1.md)、[商店交接](store/city-1.0.1/README.md)及[验证记录](reports/CITY-1.0.1-RELEASE.md)。
+
+本次交付到 PR 审阅。待维护者确认后合入，按合入提交复核安装包和校验值，再建立 GitHub Release。商店由维护者自行提交，状态单独核实。
+
+
 ## 0.1.2 · 2026-11-08
 
 用户决定保留CodeYears名称，发布0.1.2。以已合入的main `5c6d2e6` 为基线，仅同步版本与发行文档，不纳入五个未接受实验#71–#75。变更概览见[版本说明](releases/v0.1.2.md)，制品、检查和限制见[发行报告](reports/CITY-0.1.2-RELEASE.md)。
