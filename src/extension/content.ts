@@ -57,8 +57,8 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       #scene:focus-visible { outline:3px solid #268f80; outline-offset:-3px; border-radius:6px; }
       .compass { position:absolute; z-index:1; top:10px; left:10px; width:var(--compass-width); pointer-events:none; opacity:0; transition:opacity 140ms ease-out; }
       #scene:has(.city-map-credit[data-visible]) + .compass { opacity:1; }
-      .compass > svg { display:block; width:100%; filter:drop-shadow(0 1px 1.25px #14262099); }
-      .compass text { font:bold 20px Arial,sans-serif; fill:#fff; text-anchor:middle; dominant-baseline:central; }
+      .compass > svg { display:block; width:100%; }
+      .compass text { font:bold 21px Arial,sans-serif; fill:#fff; text-anchor:middle; dominant-baseline:central; }
       .repository-sites { position:absolute; z-index:2; inset:0; overflow:hidden; pointer-events:none; }
       .repository-site { position:absolute; pointer-events:none; }
       .repository-site[data-open] { pointer-events:auto; }
@@ -126,15 +126,14 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       <div id="expanded-controls"></div>
       <div class="scene-wrap"><div id="scene" tabindex="0" role="region" data-i18n-label="canvasKeyboardLabel"></div>
         <div class="compass" role="img" data-i18n-label="cityCompass" hidden>
-          <svg viewBox="0 0 120 66" aria-hidden="true" focusable="false">
-            <g transform="matrix(${CITY_GROUND_PROJECTION.join(' ')} 60 33)" fill="#fff" stroke="#fff" stroke-linejoin="round">
-              <circle r="82" fill="#152d2b" fill-opacity=".48" stroke-opacity=".62" vector-effect="non-scaling-stroke"/>
-              <path d="M-30 0 0 -5 30 0 0 5Z" stroke-width="1" fill-opacity=".68"/>
-              <path d="M0 -36 10 0 0 36 -10 0Z" stroke-width="3.3" fill="#264039" fill-opacity=".55"/>
-              <path d="M0 -36 10 0H-10Z" stroke="none"/>
+          <svg viewBox="0 0 120 68" aria-hidden="true" focusable="false">
+            <g transform="matrix(${CITY_GROUND_PROJECTION.join(' ')} 60 34)" stroke="#fff" fill="none">
+              <circle r="50" vector-effect="non-scaling-stroke"/>
+              <path d="M-36 0H36M0 0V36" vector-effect="non-scaling-stroke"/>
+              <path d="M0 -40 14 8 0 0 -14 8Z" fill="#fff" stroke="none"/>
             </g>
-            <text x="87" y="19.5">N</text><text x="33" y="46.5">S</text>
-            <text x="87" y="46.5">E</text><text x="33" y="19.5">W</text>
+            <text x="104" y="12">N</text><text x="16" y="56">S</text>
+            <text x="104" y="56">E</text><text x="16" y="12">W</text>
           </svg>
         </div>
         <div id="road-returns" hidden></div>
