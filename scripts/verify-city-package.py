@@ -122,7 +122,7 @@ def verify(archive, build):
                     reference(name, target, not target.startswith('.'))
                 for target in re.findall(r'''(?:src|href)=["']([^"']+)["']|url\(["']?([^\s)'";]+)''', text):
                     target = target[0] or target[1]
-                    # Popup links and the map compass's inline SVG gradients refer to local IDs.
+                    # Popup links and inline SVG references can point to local IDs.
                     if name in ('popup.html', 'content.js') and target.startswith('#'):
                         require(f'id="{target[1:]}"' in text, f'missing fragment in {name}: {target}')
                         continue

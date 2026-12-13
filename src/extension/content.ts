@@ -52,12 +52,13 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       .summary,.note { color:var(--fgColor-muted,#59636e); font-size:12px; } .summary { margin:0; min-width:0; }
       #expanded-controls { padding:12px 16px; } #expanded-controls:empty { display:none; }
       .status { position:absolute; z-index:2; top:12px; left:calc(var(--compass-width) + 18px); right:12px; width:fit-content; max-width:calc(100% - var(--compass-width) - 30px); display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--borderColor-default,#d1d9e0); border-radius:8px; background:color-mix(in srgb,var(--bgColor-default,#fff) 75%,transparent); box-shadow:0 2px 8px #0002; } output { white-space:pre-line; } output:empty { display:none; }
-      .scene-wrap { --compass-width:80px; position:relative; height:340px; min-height:260px; }
+      .scene-wrap { --compass-width:56px; position:relative; height:340px; min-height:260px; }
       #scene { position:relative; width:100%; height:100%; background:transparent; }
       #scene:focus-visible { outline:3px solid #268f80; outline-offset:-3px; border-radius:6px; }
-      .compass { position:absolute; z-index:1; top:10px; left:10px; width:var(--compass-width); pointer-events:none; }
-      .compass > svg { display:block; width:100%; filter:drop-shadow(0 2px 2px #34251455); }
-      .compass text { font:bold 14px Georgia,serif; fill:#382d20; text-anchor:middle; dominant-baseline:central; }
+      .compass { position:absolute; z-index:1; top:10px; left:10px; width:var(--compass-width); pointer-events:none; opacity:0; transition:opacity 140ms ease-out; }
+      #scene:has(.city-map-credit[data-visible]) + .compass { opacity:1; }
+      .compass > svg { display:block; width:100%; filter:drop-shadow(0 1px 1.25px #14262099); }
+      .compass text { font:bold 20px Arial,sans-serif; fill:#fff; text-anchor:middle; dominant-baseline:central; }
       .repository-sites { position:absolute; z-index:2; inset:0; overflow:hidden; pointer-events:none; }
       .repository-site { position:absolute; pointer-events:none; }
       .repository-site[data-open] { pointer-events:auto; }
@@ -75,7 +76,7 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       .building-hover[data-open] { opacity:1; transition-duration:120ms; }
       .building-hover-note { color:var(--fgColor-muted,#59636e); font-size:11px; }
       .building-hover-milestone { font-weight:600; }
-      @media (prefers-reduced-motion:reduce) { .building-hover { transition:none; } }
+      @media (prefers-reduced-motion:reduce) { .building-hover, .compass { transition:none; } }
       .building-hover-time { margin-bottom:5px; color:var(--fgColor-muted,#59636e); font-size:11px; }
       .building-hover p { margin:4px 0 0; }
       .view-tools { position:absolute; z-index:2; right:10px; bottom:10px; display:flex; align-items:center; padding:3px; border:1px solid var(--borderColor-default,#d1d9e0); border-radius:9px; background:color-mix(in srgb,var(--bgColor-default,#fff) 75%,transparent); }
@@ -125,32 +126,15 @@ export function mountCityPanel(host: HTMLElement, toolbarHost: HTMLElement, sett
       <div id="expanded-controls"></div>
       <div class="scene-wrap"><div id="scene" tabindex="0" role="region" data-i18n-label="canvasKeyboardLabel"></div>
         <div class="compass" role="img" data-i18n-label="cityCompass" hidden>
-          <svg viewBox="0 0 120 64" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="brass" x2=".45" y2="1">
-                <stop stop-color="#fff1bd"/><stop offset=".36" stop-color="#d4a55e"/>
-                <stop offset=".74" stop-color="#936535"/><stop offset="1" stop-color="#f4d693"/>
-              </linearGradient>
-              <radialGradient id="dial">
-                <stop stop-color="#fff8d9"/><stop offset=".82" stop-color="#f7e7be"/><stop offset="1" stop-color="#d8b980"/>
-              </radialGradient>
-            </defs>
-            <!-- 表盘和指针一起投影到地面，方位字母保持正向。 -->
-            <g transform="matrix(${CITY_GROUND_PROJECTION.join(' ')} 60 30)" stroke-linejoin="round">
-              <circle cx="7" cy="7" r="80" fill="#885b2a" stroke="#54361e" stroke-width="3"/>
-              <circle r="80" fill="url(#brass)" stroke="#63472b" stroke-width="3"/>
-              <circle r="73" fill="url(#dial)" stroke="#344b46" stroke-width="4"/>
-              <circle r="68" fill="none" stroke="#80572d" stroke-width="5" pathLength="48" stroke-dasharray=".24 .76"/>
-              <path d="M-32 0 0 -9 32 0 0 9Z" fill="#a87536" stroke="#885b2a" stroke-width="2"/>
-              <path d="M-32 0 0 -9 32 0Z" fill="#e9c27a"/>
-              <path d="M0 -38 13 0 0 38 -13 0Z" fill="#2f5953" stroke="#684626" stroke-width="3"/>
-              <path d="M0 -38 13 0H-13Z" fill="#a33522"/>
-              <path d="M0 -38V0H-13Z" fill="#ec6a3b"/>
-              <path d="M0 38V0H-13Z" fill="#75a69a"/>
-              <circle r="8" fill="url(#brass)" stroke="#624023" stroke-width="3"/>
+          <svg viewBox="0 0 120 66" aria-hidden="true" focusable="false">
+            <g transform="matrix(${CITY_GROUND_PROJECTION.join(' ')} 60 33)" fill="#fff" stroke="#fff" stroke-linejoin="round">
+              <circle r="82" fill="#152d2b" fill-opacity=".48" stroke-opacity=".62" vector-effect="non-scaling-stroke"/>
+              <path d="M-30 0 0 -5 30 0 0 5Z" stroke-width="1" fill-opacity=".68"/>
+              <path d="M0 -36 10 0 0 36 -10 0Z" stroke-width="3.3" fill="#264039" fill-opacity=".55"/>
+              <path d="M0 -36 10 0H-10Z" stroke="none"/>
             </g>
-            <text x="87" y="16.5">N</text><text x="33" y="43.5">S</text>
-            <text x="84" y="42">E</text><text x="36" y="18">W</text>
+            <text x="87" y="19.5">N</text><text x="33" y="46.5">S</text>
+            <text x="87" y="46.5">E</text><text x="33" y="19.5">W</text>
           </svg>
         </div>
         <div id="road-returns" hidden></div>

@@ -4,7 +4,7 @@
 
 ## 运行素材
 
-1.0.1 的黄铜罗盘由项目独立绘制，两组表针共用道路的地面投影。仓库院落和图例共用[红漆信箱](docs/design/repository-mailbox/README.md)，原画由内置 imagegen 为本项目生成。
+1.0.1 的罗盘由项目用内联 SVG 绘制。白色指针和半透明椭圆盘面共用道路的地面投影。仓库院落和图例共用[红漆信箱](docs/design/repository-mailbox/README.md)，原画由内置 imagegen 为本项目生成。
 
 - `public/icons/` 中的透明图标从项目原生 SVG 导出，随项目代码采用 MIT。参见[母版和导出方法](docs/design/app-icon/v2/README.md)。
 - `public/assets/city/`：保留的设计源素材，包含项目专用的 AI 生成透明建筑、植被、地面、奇观和城郊图片。源文件不再直接进入下一版发行包；代码的 MIT 声明不另行承诺这些位图的独立复用授权。

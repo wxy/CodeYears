@@ -237,14 +237,14 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
   let pointer:{id:number;x:number;y:number;dragging:boolean;road:boolean}|undefined,suppressRoadClick=false;
   const down=(event:PointerEvent)=>{
     if(pointer||event.button!==0)return;
-    if(event.pointerType==='mouse')revealCredit();
+    revealCredit();
     const target=event.target instanceof Element?event.target:undefined,road=!!target?.closest('.city-road-surface,button.city-road-sign');
     if(!road&&target?.closest('a,button,input,.city-org-directory,.repository-site'))return;
     suppressRoadClick=false;pointer={id:event.pointerId,x:event.clientX,y:event.clientY,dragging:!road,road};
     if(!road){host.setPointerCapture(event.pointerId);host.style.cursor="grabbing"}
   };
   const move=(event:PointerEvent)=>{
-    if(event.pointerType==='mouse')revealCredit();
+    revealCredit();
     if(!pointer||pointer.id!==event.pointerId)return;
     if(!pointer.dragging){
       if(Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)<4)return;
@@ -287,12 +287,12 @@ export function createLandscape(host: HTMLElement, days: readonly DailyContribut
   const keydown=(event:KeyboardEvent)=>{
     if(disposed||view==="terrain"||event.target!==host||!host.matches(":focus")||event.altKey||event.ctrlKey||event.metaKey)return;
     if(event.key==='+'||event.key==='='||event.key==='-'){
-      event.preventDefault();event.stopPropagation();zoomAt(event.key==='-'?.8:1.25);return;
+      event.preventDefault();event.stopPropagation();revealCredit();zoomAt(event.key==='-'?.8:1.25);return;
     }
     if(event.shiftKey)return;
     const delta:Record<string,[number,number]>={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[0,-40],ArrowDown:[0,40]};
     const move=delta[event.key];if(!move)return;
-    event.preventDefault();event.stopPropagation();panBy(move[0],move[1]);
+    event.preventDefault();event.stopPropagation();revealCredit();panBy(move[0],move[1]);
   };
   const visibility = () => {
     if (!document.hidden) { schedule(); return; }
