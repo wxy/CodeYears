@@ -1,54 +1,55 @@
-# CodeYears 1.0.1 商店更新说明
+# CodeYears 1.0.1 商店交接
 
-## 上传交接
+## 更新现有条目
 
-沿用[现有 Chrome 商店条目](https://chromewebstore.google.com/detail/codeyears/mhbphbpbjbndjhodbdmijdopidhcibia)。由维护者在审阅后提交。本次没有上传、送审或更改商店配置。
+2026-12-13 核对[商店公开页](https://chromewebstore.google.com/detail/codeyears/mhbphbpbjbndjhodbdmijdopidhcibia)，显示版本为 1.0.0。以下材料供维护者自行提交。未进入开发者后台，未上传、送审或修改商店设置。
 
-- 上传文件为 `codeyears-1.0.1-city.zip`，共 24,606,528 字节。`.zip.sha256` 文件仅用于校验。
-- SHA-256 为 `b87abb01c5abf02c563987a467432d852b10d7d970858418267ba702634e430a`。
-- 名称和简短说明可沿用。商店图标请使用本次的 [128 × 128 透明 PNG](../../../public/icons/codeyears-128.png)，与包内图标一致。以下两段可分别放在原[英文和简体中文详细说明](../city-1.0.0/store-listing.md)的开头。1.0.0 素材包中的全景图未展示本次的罗盘、透明图标、分区年份和信箱。本次未重拍商店宣传图。
-- 权限和自动运行域名未增加。合入后确认条目的隐私政策链接指向已更新的[隐私说明](../../../PRIVACY.md)，核对后台对本地账号标识的披露，包括用户手动输入的主页用户名及其用途。
+1. 在[开发者后台](https://chrome.google.com/webstore/devconsole)选择现有 CodeYears 条目，ID 为 `mhbphbpbjbndjhodbdmijdopidhcibia`。在 Package 中选择 Upload new package，上传 `codeyears-1.0.1-city.zip`。若此条目已启用 Verified CRX Uploads，须使用已登记密钥签名的 CRX。参见 [Chrome 官方更新流程](https://developer.chrome.com/docs/webstore/update)。
+2. 在 Store listing 选择对应语言，直接替换为[完整详细说明](store-listing.md)，其中已包含下方的更新摘要。若保留原文，可只把摘要插入产品介绍后，并把旧文案里的工具栏设置范围改为「任意页面」。名称和简短说明可沿用。商店图标使用 [128 × 128 透明 PNG](../../../public/icons/codeyears-128.png)，与包内默认图标一致。金点仅在升级待查看时绘制。旧商店截图未重拍。
+3. 当前公开页的[官网隐私政策](https://xingyu.wang/extensions/codeyears/privacy)日期为 2026-11-21。建议将 Privacy practices 里的隐私政策链接更新为 [1.0.1 中英双语隐私说明](https://github.com/wxy/CodeYears/blob/main/PRIVACY.md)，并核对下方本地存储用途和数据披露。权限与自动运行域名没有增加。参见 [Chrome 隐私填写说明](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy)。
+4. 按需填写以下审核步骤，保存后选择 Submit for review。提交审核与商店上架分开确认。
 
-## English
+ZIP 含 138 个文件，共 24,612,095 字节。随附的 `.zip.sha256` 仅用于校验。SHA-256 为 `622515eca6c1e2e50b92d867e2e900ed48ba51d0f0b3743dcfd99548289728c6`。
+
+## 英文更新摘要
 
 ```text
-What's new in CodeYears 1.0.1
+What’s new in CodeYears 1.0.1
 
-Change the City tab, graph style and language from any page. Save your GitHub username on this device to open your profile in a new tab with one click. You can edit or remove the shortcut at any time.
+• Save your GitHub username on this device and open your profile from any tab. Display settings are available everywhere.
+• Select six or more years to see the whole city with year labels. A white compass lines up with the roads, and red mailboxes mark public repositories.
+• Loading several years takes fewer requests. Switching accounts and clearing cached data across tabs are more reliable.
+• A gold dot on the toolbar icon means there’s an update to read. Click the version in settings to revisit it.
 
-Explore long histories with fewer requests. Select six or more years for a full view with district dates. In smaller cities, the map can zoom in on the first few buildings. Red mailboxes mark public repositories. The legend pairs each daily count range with a building or landscape.
-
-The four points of the white compass rose line up with the roads. The longest tip points north. It hides with the map credit after five seconds of inactivity. The extension icon now has a transparent background. Road signs have smoother edges at a distance and stay in view as you move between them with the keyboard. Narrow windows leave more room for the city, and miniature buildings overlap less.
-
-Account changes and cache clearing are handled more reliably across tabs. Cancel also stops repository requests. When GitHub lists only some activities, the summary shows the number CodeYears could verify, such as “≥2 PRs”.
-
-No additional extension permissions are required.
+No new extension permissions are required.
 ```
 
-## 简体中文
+## 简体中文更新摘要
 
 ```text
 CodeYears 1.0.1 更新
 
-在任意页面都能调整城市页签、贡献图样式和语言。在弹窗中保存 GitHub 用户名后，即可一键在新标签页打开自己的主页。用户名仅保存在本机，随时可以修改或移除。
-
-查看多年历史时，请求更少。选择六年或更长范围，城市会自动展示全景，并标出各区的年份。小城只有几栋楼时，镜头会主动拉近。民居前的红漆信箱标出公开仓库。图例逐行展示每日贡献数和对应的建筑或地块。
-
-纯白罗盘的四个尖角与出城直路对齐，最长的一角指北。停止操作 5 秒后，罗盘与左下角署名一起收起。缩小地图时，路牌边缘更平滑。扩展图标也换上了透明背景。用键盘切换路牌时，地图会跟随焦点移动。窄窗为城市留出更多空间，微缩图中的楼顶也更少遮住相邻日期。
-
-改进了账号切换和跨标签清除缓存的处理。取消读取也会停止仓库请求。当 GitHub 只列出部分活动时，摘要会用「≥2 个 PR」等形式标明已确认的数量。
+• 保存 GitHub 用户名后，可从任意网页一键打开自己的主页，也能随时调整显示设置。用户名仅保存在本机。
+• 选择六年或更多年份时，地图自动展示全景和分区年份。白色罗盘与道路对齐，民居前的红信箱标出公开仓库。
+• 查看多年贡献时减少了网络请求，改进了账号切换和跨标签页清除缓存的处理。
+• 升级后，图标右下角的金色圆点会提醒你查看本次变化。点击设置底部的版本号可以回看。
 
 本次更新没有新增扩展权限。
 ```
 
-## 审核备注补充
-
-可配合[未登录验证步骤](../city-1.0.0/review-notes.md)使用。下面的说明针对 1.0.1 的本地记录变更。
+## 审核步骤
 
 ```text
-On any tab, open the extension and change the display settings. Optionally enter wxy under My GitHub profile, save, then click Open profile. The username stays in local extension storage until edited, removed or uninstalled. Saving only checks the format. It does not request a profile or determine the signed-in visitor. Use Edit to remove the shortcut.
+No test account, token or payment is required. Please allow the extension to run on github.com.
 
-On https://github.com/wxy while signed out, enable Show City tab and click Open City in the popup. Use More to view the legend or clear the yearly cache. Select Reload city to fetch the years again.
+1. On a new install, click the toolbar icon from any tab. Save wxy under My GitHub profile and click Open profile. Saving validates the format locally. Only clicking the link opens https://github.com/wxy. Edit lets you remove the shortcut.
+2. On that signed-out profile, enable Show City tab in the popup and click Open City. Try six years, inspect a building, then open More to refresh the years or clear the yearly contribution cache.
+3. Click the version at the bottom of settings to see the release notes. When updating from 1.0.0, the toolbar icon displays a gold dot. Closing the popup keeps it. Acknowledging the notes removes the local pending version and restores the original icon. First installs go straight to settings.
+4. The extension uses local storage for appearance, language, the optional profile shortcut, pending version and yearly records. Signed-in yearly records match the GitHub account ID and login. Only the viewer’s own profile can use the current session for contribution details. Other profiles use public data. The update worker loads packaged icon files only. There is no new permission, external update service or telemetry.
+```
 
-CodeYears stores annual contribution counts in local extension storage. For signed-in visitors, the extension checks the GitHub account ID and login to prevent reuse after a rename or reassignment. If the ID is unavailable, it skips the yearly cache. A signed-in visitor's own profile can include private contribution counts visible to that session. Other profiles use public data. No separate account, token or CodeYears server is required.
+## 本地存储用途
+
+```text
+The storage permission keeps display and language preferences, an optional GitHub profile shortcut, the pending update version and yearly contribution records on this device. The shortcut is user-entered and only opens a link. Logged-in records use the visitor’s GitHub account ID and login to keep cached contributions separate across accounts. Acknowledging the update removes the pending version. These settings and caches are not sent to a CodeYears server or synced through Chrome.
 ```

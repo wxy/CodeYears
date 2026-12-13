@@ -2,7 +2,7 @@
 
 **代码岁月，自成风景。**
 
-CodeYears 是免费的 Manifest V3 浏览器扩展，把 GitHub 个人主页中当前会话可见的真实每日贡献呈现为一座城市。[GitHub 1.0.0](https://github.com/wxy/CodeYears/releases/tag/v1.0.0) 已发布。**1.0.1 是待审核的更新候选**，重点改善账号隔离、长历史加载、键盘导航和窄窗布局。GitHub 发布和 Chrome 商店提交分别记录在[发布清单](docs/RELEASE_READINESS.md)。
+CodeYears 是免费的 Manifest V3 浏览器扩展，把 GitHub 个人主页中当前会话可见的真实每日贡献呈现为一座城市。[1.0.1](https://github.com/wxy/CodeYears/releases/tag/v1.0.1) 增加主页快捷方式和更新提醒，改善账号隔离、长历史加载、键盘导航和窄窗布局。[发布清单](docs/RELEASE_READINESS.md)列出安装包、提交商店所需材料和验证范围。
 
 [官网](https://xingyu.wang/extensions/codeyears) · [隐私政策](PRIVACY.md) · [Chrome 商店](https://chromewebstore.google.com/detail/codeyears/mhbphbpbjbndjhodbdmijdopidhcibia) · [GitHub 版本与安装包](https://github.com/wxy/CodeYears/releases) · [1.0.1 更新说明](docs/releases/v1.0.1.md)
 
@@ -14,7 +14,9 @@ CodeYears 是免费的 Manifest V3 浏览器扩展，把 GitHub 个人主页中�
 
 个人贡献区默认提供「城市」和「贡献图」两个页签。当你正在浏览带有贡献图的 GitHub 个人主页且已启用「城市」页签时，弹窗还提供「打开城市」，显示当前所看主页的城市。
 
-弹窗页脚提供版本信息及「官网」「关于作者」「源代码」「问题反馈」四个入口。产品官网提供隐私说明。「关于作者」在弹窗中展示作者简介、官网及其他四款扩展的 Chrome 商店链接。
+升级后，工具栏图标右下角会出现金色圆点。点击图标查看本次变化，选「知道了，进入设置」清除提醒。直接关闭弹窗会保留圆点，首次安装直接打开设置。随时点击设置底部的版本号都能回看本版更新。
+
+弹窗页脚还提供「官网」「关于作者」「源代码」「问题反馈」四个入口。产品官网提供隐私说明。「关于作者」在弹窗中展示作者简介、官网及其他四款扩展的 Chrome 商店链接。
 
 「贡献图样式」可选择「GitHub 原图」或「微缩城市」。同时显示两个页签时，也可点「贡献图」里的「微缩城市」按钮切换样式。
 
@@ -95,6 +97,6 @@ npm run build
 
 ## 当前状态与许可
 
-正式扩展仅提供 City。开发预览保留 Terrain 和旧地景。安装包、浏览器验证和未验收范围见[1.0.1 候选验证记录](docs/reports/CITY-1.0.1-RELEASE.md)。
+正式扩展仅提供 City。开发预览保留 Terrain 和旧地景。安装包、浏览器验证和未验收范围见[1.0.1 验证记录](docs/reports/CITY-1.0.1-RELEASE.md)。
 
 仓库 [wxy/CodeYears](https://github.com/wxy/CodeYears) 已公开，并有[Chrome商店条目](https://chromewebstore.google.com/detail/codeyears/mhbphbpbjbndjhodbdmijdopidhcibia)。GitHub发布与Chrome审核结果分别记录，GitHub安装包不表示商店已通过。代码采用 [MIT](LICENSE)；[素材分发边界](ASSETS.md) 与 [第三方依赖许可](THIRD_PARTY_NOTICES.md) 分开说明。来源登记不等于对所有第三方权益作法律保证，也不授予位图独立MIT许可。

@@ -5,11 +5,11 @@
 - 随版本号一起维护 `public/_locales/{en,zh_CN}/messages.json` 中的 `updateRelease` 和本次变化。打包和 ZIP 核验要求两种语言的版本标注与清单一致。
 - 用同一路径从上一正式版升级。核对工具栏金点、关闭弹窗与重启保留、确认后恢复原图标和设置、点击版本号回看。首次安装和已读后的同版本重载应直接打开设置。
 
-## 1.0.1 候选 · 2026-12-13
+## 1.0.1 · 2026-12-13
 
 [1.0.0](https://github.com/wxy/CodeYears/releases/tag/v1.0.0) 为本轮基线。1.0.1 已准备可上传 ZIP、校验值、[中英版本说明](releases/v1.0.1.md)、[商店交接](store/city-1.0.1/README.md)及[验证记录](reports/CITY-1.0.1-RELEASE.md)。
 
-本次交付到 PR 审阅。待维护者确认后合入，按合入提交复核安装包和校验值，再建立 GitHub Release。商店由维护者自行提交，状态单独核实。
+[PR #91](https://github.com/wxy/CodeYears/pull/91) 经维护者授权合入。用主分支合入提交复核 ZIP 与校验值，发行附件见 [GitHub Release](https://github.com/wxy/CodeYears/releases/tag/v1.0.1)。[Chrome 商店](https://chromewebstore.google.com/detail/codeyears/mhbphbpbjbndjhodbdmijdopidhcibia)由维护者自行提交，审核与上架状态以开发者后台为准。
 
 
 ## 0.1.2 · 2026-11-08
